@@ -26,20 +26,39 @@
       "source": "/atendimento/solicitar",
       "destination": "/atendimento",
       "permanent": false
-    },
+    }
+  ],
+  "rewrites": [
     {
       "source": "/heringer",
       "destination": "https://primax-propostas-heringer.yvisson.chatgpt.site/heringer/",
-      "permanent": false,
       "has": [
         {
           "type": "host",
           "value": "primax-group.vercel.app"
         }
       ]
-    }
-  ],
-  "rewrites": [
+    },
+    {
+      "source": "/assets/heringer/:file",
+      "has": [
+        {
+          "type": "host",
+          "value": "primax-group.vercel.app"
+        }
+      ],
+      "destination": "https://primax-propostas-heringer.yvisson.chatgpt.site/assets/heringer/:file"
+    },
+    {
+      "source": "/assets/apresentacoes/:file",
+      "has": [
+        {
+          "type": "host",
+          "value": "primax-group.vercel.app"
+        }
+      ],
+      "destination": "https://primax-propostas-heringer.yvisson.chatgpt.site/assets/apresentacoes/:file"
+    },
     {
       "source": "/colaborador",
       "destination": "/facilities/colaborador"
