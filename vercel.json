@@ -26,6 +26,17 @@
       "source": "/atendimento/solicitar",
       "destination": "/atendimento",
       "permanent": false
+    },
+    {
+      "source": "/heringer",
+      "destination": "https://primax-propostas-heringer.yvisson.chatgpt.site/heringer/",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "primax-group.vercel.app"
+        }
+      ]
     }
   ],
   "rewrites": [
