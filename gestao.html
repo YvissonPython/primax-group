@@ -18,13 +18,53 @@ body{background:radial-gradient(ellipse at 90% 0%,#10375d 0,transparent 36%),rad
 .calendar-tools :focus-visible{outline:2px solid #83d5ff;outline-offset:3px}
 .calendar-tools input,.calendar-tools select{min-height:44px;min-width:0;width:100%}
 .calendar-tools .msg:empty{display:none}
+
+.task-queue{margin-bottom:14px}
+.queue-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.queue-header button,.queue-filters button,.queue-filters select,#ganttToggle{min-height:44px}
+.queue-filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.queue-periods{display:flex;gap:6px;flex-wrap:wrap}
+.queue-filters button[aria-pressed="true"]{color:#fff;background:#174574;border-color:#5cb8ff}
+.queue-count{margin-left:5px;font-variant-numeric:tabular-nums;color:#c2ddfb}
+.task-queue .tasklink{min-height:30px;font-size:14px}
+.task-queue .compact-row small{font-size:12px}
+.task-queue .chip.overdue{color:#ffd1d1;border-color:#b64d60;background:#7c263d55}
+.gantt-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+#ganttContent{margin-top:8px}
+.task-queue :focus-visible,.gantt-header :focus-visible,.calendar-tools summary:focus-visible{outline:2px solid #83d5ff;outline-offset:3px}
+.calendar-tools summary{cursor:pointer;font-size:16px;font-weight:700;min-height:32px}
+.calendar-tools[open]>*+*{margin-top:12px}
+@media(min-width:1000px){.overview-grid{grid-template-columns:minmax(0,1fr) minmax(240px,.38fr)}.overview-grid>.side-stack{grid-column:auto;grid-template-columns:1fr}}
+@media(max-width:999px){.overview-grid{grid-template-columns:1fr}}
 </style></head><body><header><img src="/assets/gestao/primax-group.webp" width="780" height="260" alt="Primax Group"><div class="brandtitle"><strong>Primax Growth | <b>Gestão Estratégica</b></strong><small>Planejamento, cronograma e acompanhamento empresarial</small><div id="account" class="muted"></div></div><button id="logout" hidden>Sair</button></header>
 <main><section id="login" class="panel login stack"><span class="eyebrow">Ambiente restrito</span><h1>Acesso executivo</h1><p class="muted">Entre com sua conta Primax autorizada. O planejamento não é público.</p><form id="loginForm" class="stack"><label class="label">E-mail<input id="email" type="email" autocomplete="username" required></label><label class="label">Senha<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="enter">Entrar</button></form><p id="loginMsg" class="msg" role="status"></p></section>
-<section id="dashboard" hidden><div class="dashboard-shell"><aside class="sidebar" aria-label="Menu de gestão"><button class="navbtn active" data-nav="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H4V10"/><path d="M9 20v-7h6v7"/></svg>Visão Geral</button><button class="navbtn" data-nav="ganttSection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Cronograma</button><button class="navbtn" data-nav="commercial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-4m6 4V8m6 8V4"/></svg>Comercial</button><button class="navbtn" data-nav="operations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Operações</button><button class="navbtn" data-nav="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg>Financeiro</button><button class="navbtn" data-nav="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>Relatórios</button><div class="agentbox"><span class="eyebrow">Assistente estratégico</span><h2>✦ Primax Growth</h2><p>Agente de apoio ao planejamento, execução e acompanhamento empresarial.</p><a class="primary" href="https://chatgpt.com/plugins/plugins_6b10294cf7d08191b41ee74453568ae7" target="_blank" rel="noopener noreferrer">Abrir agente de IA</a><p>O agente é separado do painel. Copie o relatório para contextualizá-lo.</p></div></aside><div class="workspace" id="overview"><div class="intro"><div><span class="eyebrow">Central executiva • Visão geral</span><h1>Planejamento estratégico</h1><p class="muted">Gestão integrada e acompanhamento empresarial.</p></div><div class="actions"><button id="refresh">Atualizar</button><button id="report">Copiar relatório</button><button id="add" class="primary">+ Nova atividade</button></div></div><div class="kpis"><div class="panel kpi"><span class="metric-icon "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg></span><div class="metric-content"><small>Atividades</small><strong id="total">—</strong><small>Total planejado</small></div></div><div class="panel kpi"><span class="metric-icon alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 17H2L12 3Z"/><path d="M12 9v4m0 3v1"/></svg></span><div class="metric-content"><small>Pendências</small><strong id="pending">—</strong><small>Ações abertas ou bloqueadas</small></div></div><div class="panel kpi"><span class="metric-icon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg></span><div class="metric-content"><small>Em andamento</small><strong id="running">—</strong><small>Atividades em execução</small></div></div><div class="panel kpi"><span class="metric-icon ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><div class="metric-content"><small>Concluídas</small><strong id="completed">—</strong><small>Atividades finalizadas</small><div class="progress"><i id="progress"></i></div></div></div></div><div class="overview-grid"><section id="ganttSection" class="panel gantt section-anchor" aria-labelledby="ganttTitle"><div class="intro" style="margin-bottom:0"><div><span class="eyebrow">Linha do tempo</span><h2 id="ganttTitle" class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Cronograma interativo</h2><p class="muted">Clique em uma barra ou atividade para editar suas datas. As alterações são compartilhadas com os usuários autorizados.</p></div><button id="ganttToday">Hoje</button></div><div class="gantt-controls"><button id="ganttPrev" aria-label="Período anterior">‹</button><span class="gantt-period" id="ganttPeriod"></span><button id="ganttNext" aria-label="Próximo período">›</button><label>Escala <select id="ganttScale"><option value="14">2 semanas</option><option value="31" selected>31 dias</option><option value="90">90 dias</option></select></label><label>Frente <select id="ganttArea"><option value="">Todas</option></select></label><label>Status <select id="ganttStatus"><option value="">Todos</option><option>Pendente</option><option>Em andamento</option><option>Bloqueada</option><option>Concluída</option></select></label><button id="ganttFit">Ver todas as datas</button></div><div class="gantt-legend"><span style="--swatch:#405e82">Pendente</span><span style="--swatch:#2589f5">Em andamento</span><span style="--swatch:#a56722">Bloqueada</span><span style="--swatch:#166e5c">Concluída</span><span class="late">Atrasada</span><span class="now">Hoje</span></div><div class="gantt-scroll" id="ganttScroll" tabindex="0" aria-label="Linha do tempo rolável"><div class="gantt-grid" id="ganttGrid"></div></div><p id="ganttSummary" class="muted" style="margin-top:10px" role="status"></p></section>
-<section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Tarefas</h2><p class="muted" style="font-size:11px">Próximas ações e demandas</p><div id="quickTasks" class="compact-list"></div><button class="primary" id="quickAdd" style="width:100%;margin-top:10px;font-size:12px">+ Nova tarefa</button></section><div class="side-stack"><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 9-9"/></svg>Progresso geral</h2><p class="muted" style="font-size:11px">Execução do planejamento</p><div class="donut-wrap"><div class="donut" id="donut"><div><strong id="percent">0%</strong>do plano</div></div><div class="donut-legend" id="donutLegend"></div></div></section><section id="reports" class="panel section-anchor"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>Relatórios</h2><p class="muted" style="font-size:11px">Análises e acompanhamento</p><div class="report-menu"><button id="reportGeneral">Progresso geral →</button><button id="reportArea">Por empresa / projeto →</button><button id="reportFinance">Custos e despesas →</button></div></section></div></div><div class="lower-grid"><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5"/></svg>Responsáveis</h2><div id="owners" class="compact-list"></div></section><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3h14l-3 5 3 5H5"/></svg>Prioridades</h2><div id="priorities" class="compact-list"></div></section><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Status por empresa</h2><div id="areas" class="areas"></div></section><section id="operations" class="panel section-anchor"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg>Acompanhamento operacional</h2><div id="deadlines" class="compact-list"></div><p class="muted" style="font-size:11px;margin-top:10px">Apenas prazos cadastrados.</p></section></div><section id="taskList" class="panel section-anchor"><h2 id="tableHeading">Cronograma de execução</h2><div class="filters"><input id="search" placeholder="Buscar atividade ou responsável" aria-label="Buscar"><select id="areaFilter" aria-label="Filtrar frente"><option value="">Todas as frentes</option></select><select id="statusFilter" aria-label="Filtrar status"><option value="">Todos os status</option><option>Pendente</option><option>Em andamento</option><option>Bloqueada</option><option>Concluída</option></select></div><div class="tablewrap"><table><thead><tr><th>Atividade</th><th>Frente</th><th>Responsável</th><th>Prioridade</th><th>Prazo</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p id="notice" role="status" class="msg"></p></section></div></div></section></main>
+<section id="dashboard" hidden><div class="dashboard-shell"><aside class="sidebar" aria-label="Menu de gestão"><button class="navbtn active" data-nav="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H4V10"/><path d="M9 20v-7h6v7"/></svg>Visão Geral</button><button class="navbtn" data-nav="ganttSection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Cronograma</button><button class="navbtn" data-nav="commercial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-4m6 4V8m6 8V4"/></svg>Comercial</button><button class="navbtn" data-nav="operations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Operações</button><button class="navbtn" data-nav="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg>Financeiro</button><button class="navbtn" data-nav="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>Relatórios</button><div class="agentbox"><span class="eyebrow">Assistente estratégico</span><h2>✦ Primax Growth</h2><p>Agente de apoio ao planejamento, execução e acompanhamento empresarial.</p><a class="primary" href="https://chatgpt.com/plugins/plugins_6b10294cf7d08191b41ee74453568ae7" target="_blank" rel="noopener noreferrer">Abrir agente de IA</a><p>O agente é separado do painel. Copie o relatório para contextualizá-lo.</p></div></aside><div class="workspace" id="overview"><div class="intro"><div><span class="eyebrow">Central executiva • Visão geral</span><h1>Planejamento estratégico</h1><p class="muted">Gestão integrada e acompanhamento empresarial.</p></div><div class="actions"><button id="refresh">Atualizar</button><button id="report">Copiar relatório</button><button id="add" class="primary">+ Nova atividade</button></div></div><div class="kpis"><div class="panel kpi"><span class="metric-icon "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg></span><div class="metric-content"><small>Atividades</small><strong id="total">—</strong><small>Total planejado</small></div></div><div class="panel kpi"><span class="metric-icon alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 17H2L12 3Z"/><path d="M12 9v4m0 3v1"/></svg></span><div class="metric-content"><small>Pendências</small><strong id="pending">—</strong><small>Ações abertas ou bloqueadas</small></div></div><div class="panel kpi"><span class="metric-icon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg></span><div class="metric-content"><small>Em andamento</small><strong id="running">—</strong><small>Atividades em execução</small></div></div><div class="panel kpi"><span class="metric-icon ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><div class="metric-content"><small>Concluídas</small><strong id="completed">—</strong><small>Atividades finalizadas</small><div class="progress"><i id="progress"></i></div></div></div></div>
+<section class="panel task-queue" aria-labelledby="queueTitle">
+  <div class="queue-header">
+    <h2 id="queueTitle">Próximas tarefas</h2>
+    <button id="quickAdd" class="primary">+ Nova tarefa</button>
+  </div>
+  <div class="queue-filters">
+    <div class="queue-periods" role="group" aria-label="Período das tarefas">
+      <button type="button" data-queue-period="today" aria-pressed="true">Hoje e atrasadas <span class="queue-count"></span></button>
+      <button type="button" data-queue-period="week" aria-pressed="false">Próximos 7 dias <span class="queue-count"></span></button>
+      <button type="button" data-queue-period="unscheduled" aria-pressed="false">Sem prazo <span class="queue-count"></span></button>
+    </div>
+    <select id="queueOwner" aria-label="Responsável pelas próximas tarefas">
+      <option value="">Todos os responsáveis</option>
+      <option value="mine" hidden>Minhas tarefas</option>
+      <option value="James">James</option>
+      <option value="Wilker">Wilker</option>
+      <option value="A definir">Sem responsável</option>
+    </select>
+  </div>
+  <div id="quickTasks" class="compact-list"></div>
+</section>
+<div class="overview-grid"><section id="ganttSection" class="panel gantt section-anchor" aria-labelledby="ganttTitle"><div class="gantt-header"><div><h2 id="ganttTitle" class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Cronograma interativo</h2></div><button id="ganttToggle" aria-controls="ganttContent" aria-expanded="false">Abrir cronograma</button></div><div id="ganttContent" hidden><div class="gantt-controls"><button id="ganttToday">Hoje</button><button id="ganttPrev" aria-label="Período anterior">‹</button><span class="gantt-period" id="ganttPeriod"></span><button id="ganttNext" aria-label="Próximo período">›</button><label>Escala <select id="ganttScale"><option value="14">2 semanas</option><option value="31" selected>31 dias</option><option value="90">90 dias</option></select></label><label>Frente <select id="ganttArea"><option value="">Todas</option></select></label><label>Status <select id="ganttStatus"><option value="">Todos</option><option>Pendente</option><option>Em andamento</option><option>Bloqueada</option><option>Concluída</option></select></label><button id="ganttFit">Ver todas as datas</button></div><div class="gantt-legend"><span style="--swatch:#405e82">Pendente</span><span style="--swatch:#2589f5">Em andamento</span><span style="--swatch:#a56722">Bloqueada</span><span style="--swatch:#166e5c">Concluída</span><span class="late">Atrasada</span><span class="now">Hoje</span></div><div class="gantt-scroll" id="ganttScroll" tabindex="0" aria-label="Linha do tempo rolável"><div class="gantt-grid" id="ganttGrid"></div></div><p id="ganttSummary" class="muted" style="margin-top:10px" role="status"></p></div></section>
+<div class="side-stack"><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 9-9"/></svg>Progresso geral</h2><p class="muted" style="font-size:11px">Execução do planejamento</p><div class="donut-wrap"><div class="donut" id="donut"><div><strong id="percent">0%</strong>do plano</div></div><div class="donut-legend" id="donutLegend"></div></div></section><section id="reports" class="panel section-anchor"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>Relatórios</h2><p class="muted" style="font-size:11px">Análises e acompanhamento</p><div class="report-menu"><button id="reportGeneral">Progresso geral →</button><button id="reportArea">Por empresa / projeto →</button><button id="reportFinance">Custos e despesas →</button></div></section></div></div><div class="lower-grid"><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5"/></svg>Responsáveis</h2><div id="owners" class="compact-list"></div></section><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3h14l-3 5 3 5H5"/></svg>Prioridades</h2><div id="priorities" class="compact-list"></div></section><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Status por empresa</h2><div id="areas" class="areas"></div></section><section id="operations" class="panel section-anchor"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg>Acompanhamento operacional</h2><div id="deadlines" class="compact-list"></div><p class="muted" style="font-size:11px;margin-top:10px">Apenas prazos cadastrados.</p></section></div><section id="taskList" class="panel section-anchor"><h2 id="tableHeading">Cronograma de execução</h2><div class="filters"><input id="search" placeholder="Buscar atividade ou responsável" aria-label="Buscar"><select id="areaFilter" aria-label="Filtrar frente"><option value="">Todas as frentes</option></select><select id="statusFilter" aria-label="Filtrar status"><option value="">Todos os status</option><option>Pendente</option><option>Em andamento</option><option>Bloqueada</option><option>Concluída</option></select></div><div class="tablewrap"><table><thead><tr><th>Atividade</th><th>Frente</th><th>Responsável</th><th>Prioridade</th><th>Prazo</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p id="notice" role="status" class="msg"></p></section></div></div></section></main>
 <dialog id="editor"><form id="taskForm" class="stack"><h2 id="editTitle">Atividade</h2><label class="label">Atividade<input name="title" required maxlength="300"></label><div class="two"><label class="label">Frente<select name="area"><option>James Growth</option><option>Primax Facilities</option><option>Fazenda</option><option>Açougues</option><option>Financeiro</option></select></label><label class="label">Responsável<select name="owner"><option>A definir</option><option>James</option><option>Wilker</option><option>James e Wilker</option></select></label><label class="label">Prioridade<select name="priority"><option>Normal</option><option>Alta</option><option>Urgente</option></select></label><label class="label">Status<select name="status"><option>Pendente</option><option>Em andamento</option><option>Bloqueada</option><option>Concluída</option></select></label><label class="label">Início<input name="start_date" type="date"></label><label class="label">Prazo<input name="due_date" type="date"></label></div><label class="label">Observações<textarea name="notes" maxlength="5000"></textarea></label>
-<section class="calendar-tools" aria-labelledby="calendarTitle">
-  <h3 id="calendarTitle">Google Calendar</h3>
+<details id="taskCalendarDetails" class="calendar-tools">
+  <summary>Google Calendar</summary>
   <p id="calendarHint" class="muted"></p>
   <div id="calendarFields" class="two" hidden>
     <label class="label">Horário no dia do prazo<input id="calendarTime" type="time" value="09:00" aria-describedby="calendarHint"></label>
@@ -45,41 +85,265 @@ body{background:radial-gradient(ellipse at 90% 0%,#10375d 0,transparent 36%),rad
     <a id="calendarEvent" target="_blank" rel="noopener noreferrer" hidden>Ver evento salvo</a>
   </div>
   <p id="calendarStatus" class="msg" role="status"></p>
-</section>
+</details>
 <p id="editMsg" role="status" class="msg"></p><div class="actions"><button type="button" id="cancel">Cancelar</button><button id="save" class="primary">Salvar atividade</button></div></form></dialog>
 <script type="module">
-import { setupTaskCalendar } from "/assets/gestao/google-calendar.js";
 'use strict';
 const base='https://rfosckpambfgyyodbfye.supabase.co',key="sb_publishable_eORldVbjGCbA7qlVYvKbIg_m5eVs_gE";
-const $=id=>document.getElementById(id),areas=['James Growth','Primax Facilities','Fazenda','Açougues','Financeiro'];let token='',tasks=[],editing=null,timer=null,loading=false;
-const taskCalendar = setupTaskCalendar($, { isSignedIn: () => Boolean(token) });
-async function request(path,opts={}){const r=await fetch(base+path,{...opts,headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...opts.headers}});if(!r.ok){if(r.status===401&&token){endSession();throw Error('Sessão encerrada. Entre novamente.')}throw Error('Não foi possível concluir a operação ('+r.status+').');}return r.status===204?null:await r.json();}
-function endSession(){clearInterval(timer);token='';taskCalendar.disconnect();taskCalendar.showTask(null);tasks=[];editing=null;$('dashboard').hidden=true;$('login').hidden=false;$('logout').hidden=true;$('account').textContent='';$('rows').replaceChildren();$('areas').replaceChildren();$('deadlines').replaceChildren();for(const id of ['quickTasks','owners','priorities','donutLegend'])$(id).replaceChildren();$('ganttGrid').replaceChildren();$('ganttSummary').textContent='';if($('editor').open)$('editor').close();}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('enter').disabled=true;$('loginMsg').textContent='Entrando…';try{const s=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});token=s.access_token;if(!token)throw Error('Acesso não autorizado.');const m=await request('/rest/v1/primax_growth_members?select=user_id');if(!m.length)throw Error('Esta conta não está autorizada para o painel.');$('account').textContent=s.user.email;$('login').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;taskCalendar.prepare();await load();timer=setInterval(()=>{if(!$('editor').open)load()},20000);}catch(err){endSession();$('loginMsg').textContent=err.message;}finally{$('password').value='';$('enter').disabled=false;}});
-$('logout').onclick=async()=>{try{await request('/auth/v1/logout?scope=local',{method:'POST'});}catch{}finally{endSession();$('loginMsg').textContent='Sessão encerrada.';}};
-async function load(){if(loading||!token)return;loading=true;try{tasks=await request('/rest/v1/primax_growth_tasks?select=*&order=id');render();$('notice').textContent='Sincronizado às '+new Date().toLocaleTimeString('pt-BR');}catch(e){$('notice').textContent=e.message;}finally{loading=false;}}
+const $=id=>document.getElementById(id),areas=['James Growth','Primax Facilities','Fazenda','Açougues','Financeiro'];
+const owners = ['James', 'Wilker', 'James e Wilker', 'A definir'];
+const taskFields = ['id', 'title', 'area', 'owner', 'priority', 'status', 'start_date', 'due_date', 'notes', 'updated_at'];
+const tasksPath = '/rest/v1/primax_growth_tasks?select=' + taskFields.join(',') + '&order=id';
+let token = '', tasks = [], editing = null, timer, syncRequest;
+let tasksSnapshot = null, renderedDay = '', syncFailed = false, signedInOwner = '';
+let taskCalendar;
+
+async function request(path, opts = {}) {
+  const requestToken = token;
+  const r = await fetch(base + path, {
+    ...opts,
+    headers: {
+      apikey: key,
+      'Content-Type': 'application/json',
+      ...(requestToken ? { Authorization: 'Bearer ' + requestToken } : {}),
+      ...opts.headers,
+    },
+  });
+  if (!r.ok) {
+    if (r.status === 401 && requestToken && requestToken === token) {
+      endSession();
+      $('loginMsg').textContent = 'Sessão encerrada. Entre novamente.';
+      throw Error($('loginMsg').textContent);
+    }
+    throw Error('Não foi possível concluir a operação (' + r.status + ').');
+  }
+  return r.status === 204 ? null : await r.json();
+}
+
+function updateSyncTimer() {
+  clearInterval(timer);
+  if (!token || $('dashboard').hidden || document.hidden) return;
+
+  timer = setInterval(() => {
+    if (!document.hidden && !$('editor').open) load();
+  }, 20000);
+}
+
+document.addEventListener('visibilitychange', () => {
+  updateSyncTimer();
+  if (!document.hidden && !$('editor').open) load();
+});
+
+function endSession() {
+  token = '';
+  updateSyncTimer();
+  syncRequest?.abort();
+  syncRequest = null;
+  tasks = [];
+  tasksSnapshot = null;
+  renderedDay = '';
+  syncFailed = false;
+  editing = null;
+  signedInOwner = '';
+  $('queueOwner').value = '';
+  for (const button of queuePeriods) {
+    button.setAttribute('aria-pressed', String(button.dataset.queuePeriod === 'today'));
+    button.querySelector('.queue-count').textContent = '';
+  }
+  $('taskCalendarDetails').open = false;
+  taskCalendar?.disconnect();
+  taskCalendar?.showTask(null);
+  $('dashboard').hidden = true;
+  $('login').hidden = false;
+  $('logout').hidden = true;
+  $('account').textContent = '';
+  for (const id of ['rows', 'areas', 'deadlines', 'quickTasks', 'owners', 'priorities', 'donutLegend', 'ganttGrid']) {
+    $(id).replaceChildren();
+  }
+  $('notice').textContent = '';
+  $('ganttSummary').textContent = '';
+  setGanttExpanded(false);
+  ganttDirty = true;
+  if ($('editor').open) $('editor').close();
+}
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('enter').disabled = true;
+  $('loginMsg').textContent = 'Entrando…';
+  try {
+    const s = await request('/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value }),
+    });
+    token = s.access_token;
+    if (!token) throw Error('Acesso não autorizado.');
+    const members = await request('/rest/v1/primax_growth_members?select=user_id');
+    if (!members.length) throw Error('Esta conta não está autorizada para o painel.');
+    $('account').textContent = s.user.email;
+    const accountName = s.user.email.toLowerCase().split(/[.@_+-]/)[0];
+    signedInOwner = { james: 'James', yvisson: 'James', wilker: 'Wilker' }[accountName] || '';
+    $('queueOwner').querySelector('[value="mine"]').hidden = !signedInOwner;
+    $('login').hidden = true;
+    $('dashboard').hidden = false;
+    $('logout').hidden = false;
+    await load();
+    updateSyncTimer();
+  } catch (err) {
+    endSession();
+    $('loginMsg').textContent = err.message;
+  } finally {
+    $('password').value = '';
+    $('enter').disabled = false;
+  }
+});
+
+$('logout').onclick = async () => {
+  try { await request('/auth/v1/logout?scope=local', { method: 'POST' }); }
+  catch {} finally {
+    endSession();
+    $('loginMsg').textContent = 'Sessão encerrada.';
+  }
+};
+
+async function load({ restart = false, announce = false } = {}) {
+  if (!token || $('dashboard').hidden || (syncRequest && !restart)) return;
+
+  syncRequest?.abort();
+  const controller = new AbortController();
+  syncRequest = controller;
+  try {
+    const latest = await request(tasksPath, { signal: controller.signal });
+    if (syncRequest !== controller) return;
+
+    const snapshot = JSON.stringify(latest.map(task => taskFields.map(field => task[field])));
+    const changed = snapshot !== tasksSnapshot;
+    const today = localISO();
+    if (changed) {
+      tasks = latest;
+      tasksSnapshot = snapshot;
+      render();
+    } else if (today !== renderedDay) {
+      renderQueue();
+      renderGantt();
+    }
+    renderedDay = today;
+    if (changed || announce || syncFailed) {
+      $('notice').textContent = 'Sincronizado às ' + new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Maceio' });
+    }
+    syncFailed = false;
+  } catch (e) {
+    if (syncRequest !== controller) return;
+    if (!syncFailed || announce) $('notice').textContent = e.message;
+    syncFailed = true;
+  } finally {
+    if (syncRequest === controller) syncRequest = null;
+  }
+}
+
 function el(tag,txt,cls){const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x;}
 function date(s){return s?s.split('-').reverse().join('/'):'A definir'}
+
+const queuePeriods = [...document.querySelectorAll('[data-queue-period]')];
+const priorityRank = { Urgente: 0, Alta: 1, Normal: 2 };
+
+function openTasks() {
+  return tasks.filter(t => t.status !== 'Concluída').sort((a, b) =>
+    (priorityRank[a.priority] ?? 9) - (priorityRank[b.priority] ?? 9) ||
+    (a.due_date || '9999').localeCompare(b.due_date || '9999')
+  );
+}
+
+function matchesOwner(task, owner) {
+  if (!owner) return true;
+  return task.owner === owner || (task.owner === 'James e Wilker' && ['James', 'Wilker'].includes(owner));
+}
+
+function taskItem(task, kind, overdue = false) {
+  const row = el('div', undefined, 'compact-row');
+  const detail = el('div', undefined, 'detail');
+  const button = el('button', task.title, 'tasklink');
+  button.type = 'button';
+  button.onclick = () => openEditor(task);
+  detail.append(button, el('small', task.area + ' · ' + task.owner));
+  const label = kind === 'priority' ? task.priority : date(task.due_date);
+  const chip = el('span', overdue ? 'Venceu em ' + label : label, 'chip');
+  chip.classList.toggle('urgent', kind === 'priority' && task.priority === 'Urgente');
+  chip.classList.toggle('blocked', task.status === 'Bloqueada');
+  chip.classList.toggle('overdue', overdue);
+  row.append(detail, chip);
+  return row;
+}
+
+function renderQueue(open = openTasks()) {
+  const today = localISO();
+  const nextWeek = isoDay(dayNum(today) + 7);
+  const selection = $('queueOwner').value;
+  const owner = selection === 'mine' ? signedInOwner : selection;
+  const visible = open.filter(task => matchesOwner(task, owner));
+  const groups = {
+    today: visible.filter(task => task.due_date && task.due_date <= today),
+    week: visible.filter(task => task.due_date > today && task.due_date <= nextWeek),
+    unscheduled: visible.filter(task => !task.due_date),
+  };
+
+  const list = $('quickTasks');
+  for (const button of queuePeriods) {
+    const activeTasks = groups[button.dataset.queuePeriod];
+    button.querySelector('.queue-count').textContent = activeTasks.length;
+    if (button.getAttribute('aria-pressed') !== 'true') continue;
+
+    list.replaceChildren(...activeTasks.map(task =>
+      taskItem(task, task.due_date ? 'deadline' : 'priority', Boolean(task.due_date && task.due_date < today))
+    ));
+    if (!activeTasks.length) list.append(el('p', 'Nenhuma tarefa aberta neste filtro.', 'muted'));
+  }
+}
+
+for (const button of queuePeriods) {
+  button.onclick = () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    for (const period of queuePeriods) period.setAttribute('aria-pressed', String(period === button));
+    renderQueue();
+  };
+}
+$('queueOwner').onchange = () => renderQueue();
 
 function render(){
 const done=tasks.filter(t=>t.status==='Concluída').length,running=tasks.filter(t=>t.status==='Em andamento').length,blocked=tasks.filter(t=>t.status==='Bloqueada').length,pending=tasks.filter(t=>t.status==='Pendente').length,total=tasks.length,pct=n=>total?Math.round(n/total*100):0;
 $('total').textContent=total;$('running').textContent=running;$('pending').textContent=pending+blocked;$('completed').textContent=done;$('progress').style.width=pct(done)+'%';$('percent').textContent=pct(done)+'%';
 for(const [n,v] of [['done',done],['run',running],['block',blocked]])$('donut').style.setProperty('--'+n,(total?v/total*100:0)+'%');
 $('donutLegend').replaceChildren();for(const [s,n,c] of [['Concluídas',done,'#2de4df'],['Em andamento',running,'#269dff'],['Bloqueadas',blocked,'#e6a458'],['Pendentes',pending,'#7598bc']]){const d=el('div'),label=el('span','● '+s);label.style.color=c;d.append(label,el('b',pct(n)+'%'));$('donutLegend').append(d)}
-const rank={Urgente:0,Alta:1,Normal:2};const open=tasks.filter(t=>t.status!=='Concluída').sort((a,b)=>(rank[a.priority]??9)-(rank[b.priority]??9)||(a.due_date||'9999').localeCompare(b.due_date||'9999'));
-function taskItem(t,kind){const row=el('div',undefined,'compact-row'),d=el('div',undefined,'detail'),b=el('button',t.title,'tasklink');b.type='button';b.onclick=()=>openEditor(t);d.append(b,el('small',t.area+' · '+t.owner));row.append(d);const pill=el('span',kind==='priority'?t.priority:kind==='deadline'?date(t.due_date):t.status,'chip '+(t.priority==='Urgente'&&kind==='priority'?'urgent':t.status==='Concluída'?'done':t.status==='Bloqueada'?'blocked':''));row.append(pill);return row}
-$('quickTasks').replaceChildren();for(const t of open.slice(0,7))$('quickTasks').append(taskItem(t,'status'));if(!open.length)$('quickTasks').append(el('p','Nenhuma atividade aberta.','muted'));
+const open = openTasks();
+renderQueue(open);
 $('priorities').replaceChildren();for(const t of open.slice(0,5))$('priorities').append(taskItem(t,'priority'));if(!open.length)$('priorities').append(el('p','Nenhuma prioridade aberta.','muted'));
-$('owners').replaceChildren();for(const o of ['James','Wilker','James e Wilker','A definir']){const ts=tasks.filter(t=>t.owner===o),row=el('div',undefined,'compact-row'),avatar=el('span',o==='James'?'JG':o==='Wilker'?'W':o==='James e Wilker'?'JW':'—','owner-avatar'),d=el('div',undefined,'detail');d.append(el('strong',o),el('small',ts.filter(t=>t.status==='Concluída').length+' concluídas / '+ts.length+' atividades'));row.append(avatar,d);$('owners').append(row)}
+$('owners').replaceChildren();for(const o of owners){const ts=tasks.filter(t=>t.owner===o),row=el('div',undefined,'compact-row'),avatar=el('span',o==='James'?'JG':o==='Wilker'?'W':o==='James e Wilker'?'JW':'—','owner-avatar'),d=el('div',undefined,'detail');d.append(el('strong',o),el('small',ts.filter(t=>t.status==='Concluída').length+' concluídas / '+ts.length+' atividades'));row.append(avatar,d);$('owners').append(row)}
 $('areas').replaceChildren();for(const a of areas){const ts=tasks.filter(t=>t.area===a),p=ts.length?Math.round(ts.filter(t=>t.status==='Concluída').length/ts.length*100):0,d=el('div',undefined,'areaRow'),bar=el('div',undefined,'bar'),fill=el('i');fill.style.width=p+'%';bar.append(fill);d.append(el('span',a),el('span',p+'%'),bar);$('areas').append(d)}
 $('deadlines').replaceChildren();const dl=open.filter(t=>t.due_date).sort((a,b)=>a.due_date.localeCompare(b.due_date)).slice(0,5);for(const t of dl)$('deadlines').append(taskItem(t,'deadline'));if(!dl.length)$('deadlines').append(el('p','Nenhum prazo definido.','muted'));renderRows();renderGantt();
 }
 
 function renderRows(){const q=$('search').value.toLowerCase(),a=$('areaFilter').value,s=$('statusFilter').value;const filtered=tasks.filter(t=>(!a||t.area===a)&&(!s||t.status===s)&&(t.title+' '+t.owner).toLowerCase().includes(q));$('rows').replaceChildren();for(const t of filtered){const tr=el('tr');tr.append(el('td',t.title),el('td',t.area),el('td',t.owner));const p=el('td');p.append(el('span',t.priority,'chip '+(t.priority==='Urgente'?'urgent':'')));tr.append(p,el('td',date(t.due_date)));const st=el('td');st.append(el('span',t.status,'chip '+(t.status==='Concluída'?'done':t.status==='Bloqueada'?'blocked':'')));const act=el('td'),b=el('button','Editar');b.onclick=()=>openEditor(t);act.append(b);tr.append(st,act);$('rows').append(tr);}if(!filtered.length){const tr=el('tr'),td=el('td','Nenhuma atividade encontrada.','muted');td.colSpan=7;tr.append(td);$('rows').append(tr);}}
 for(const a of areas)$('areaFilter').append(new Option(a,a));for(const id of ['areaFilter','statusFilter','search'])$(id).addEventListener(id==='search'?'input':'change',renderRows);
-function openEditor(t){editing=t||null;$('taskForm').reset();$('editTitle').textContent=t?'Editar atividade':'Nova atividade';$('editMsg').textContent='';if(t)for(const n of ['title','area','owner','priority','status','start_date','due_date','notes'])$('taskForm').elements[n].value=t[n]||'';taskCalendar.showTask(t || null);$('editor').showModal();}
-$('add').onclick=()=>openEditor();$('cancel').onclick=()=>$('editor').close();$('refresh').onclick=load;
-$('taskForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));f.title=f.title.trim();if(!f.title){$('editMsg').textContent='Informe o título.';return}f.start_date=f.start_date||null;f.due_date=f.due_date||null;if(f.start_date&&f.due_date&&f.start_date>f.due_date){$('editMsg').textContent='O prazo deve ser igual ou posterior ao início.';return}f.updated_at=new Date().toISOString();$('save').disabled=true;try{const path='/rest/v1/primax_growth_tasks'+(editing?'?id=eq.'+encodeURIComponent(editing.id)+'&updated_at=eq.'+encodeURIComponent(editing.updated_at):'');const r=await request(path,{method:editing?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(f)});if(!r||!r.length)throw Error('A atividade mudou em outra sessão. Feche e atualize antes de editar.');$('editor').close();await load();}catch(e){$('editMsg').textContent=e.message;}finally{$('save').disabled=false;}};
+function openEditor(t){editing=t||null;$('taskForm').reset();$('editTitle').textContent=t?'Editar atividade':'Nova atividade';$('editMsg').textContent='';if(t)for(const n of ['title','area','owner','priority','status','start_date','due_date','notes'])$('taskForm').elements[n].value=t[n]||'';$('taskCalendarDetails').open = false;taskCalendar?.showTask(editing);$('editor').showModal();}
+$('add').onclick=()=>openEditor();$('cancel').onclick=()=>$('editor').close();$('refresh').onclick=()=>load({ restart: true, announce: true });
+$('taskCalendarDetails').ontoggle = async () => {
+  if (!$('taskCalendarDetails').open || !$('editor').open || !token) return;
+  if (!taskCalendar) {
+    $('calendarHint').textContent = 'Carregando opções de agenda…';
+    try {
+      const module = await import('/assets/gestao/google-calendar.js');
+      if (!taskCalendar) {
+        taskCalendar = module.setupTaskCalendar($, { isSignedIn: () => Boolean(token) });
+        taskCalendar.showTask(editing);
+      }
+    } catch {
+      $('calendarHint').textContent = 'Não foi possível carregar a agenda. Feche a seção e tente novamente.';
+      return;
+    }
+  }
+  if (token && $('taskCalendarDetails').open && $('editor').open) taskCalendar.prepare();
+};
+$('taskForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));f.title=f.title.trim();if(!f.title){$('editMsg').textContent='Informe o título.';return}f.start_date=f.start_date||null;f.due_date=f.due_date||null;if(f.start_date&&f.due_date&&f.start_date>f.due_date){$('editMsg').textContent='O prazo deve ser igual ou posterior ao início.';return}f.updated_at=new Date().toISOString();$('save').disabled=true;try{const path='/rest/v1/primax_growth_tasks'+(editing?'?id=eq.'+encodeURIComponent(editing.id)+'&updated_at=eq.'+encodeURIComponent(editing.updated_at):'');const r=await request(path,{method:editing?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(f)});if(!r||!r.length)throw Error('A atividade mudou em outra sessão. Feche e atualize antes de editar.');$('editor').close();await load({ restart: true });}catch(e){$('editMsg').textContent=e.message;}finally{$('save').disabled=false;}};
 $('report').onclick=async()=>{const report=['Primax Growth — Relatório de execução',new Date().toLocaleString('pt-BR'),...areas.flatMap(a=>['',a,...tasks.filter(t=>t.area===a).map(t=>t.title+' | '+t.status+' | '+t.owner+' | '+t.priority+' | Prazo: '+date(t.due_date))])].join('\n');try{await navigator.clipboard.writeText(report);$('notice').textContent='Relatório copiado.';}catch{$('notice').textContent='Não foi possível copiar o relatório.';}};
 
 const DAY=86400000;
@@ -87,6 +351,14 @@ function localISO(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ma
 function dayNum(s){return Math.round(Date.parse(s+'T00:00:00Z')/DAY)}
 function isoDay(n){return new Date(n*DAY).toISOString().slice(0,10)}
 const ganttState={start:dayNum(localISO()),span:31};
+let ganttDirty = true;
+function setGanttExpanded(expanded) {
+  $('ganttContent').hidden = !expanded;
+  $('ganttToggle').setAttribute('aria-expanded', String(expanded));
+  $('ganttToggle').textContent = expanded ? 'Recolher cronograma' : 'Abrir cronograma';
+  if (expanded && ganttDirty) renderGantt();
+}
+$('ganttToggle').onclick = () => setGanttExpanded($('ganttContent').hidden);
 for(const a of areas)$('ganttArea').append(new Option(a,a));
 function setSpan(n){ganttState.span=n;renderGantt()}
 $('ganttScale').onchange=()=>setSpan(Number($('ganttScale').value));
@@ -97,7 +369,12 @@ $('ganttArea').onchange=renderGantt;$('ganttStatus').onchange=renderGantt;
 function ganttTasks(){return tasks.filter(t=>(!$('ganttArea').value||t.area===$('ganttArea').value)&&(!$('ganttStatus').value||t.status===$('ganttStatus').value))}
 $('ganttFit').onclick=()=>{const dates=ganttTasks().flatMap(t=>[t.start_date,t.due_date]).filter(Boolean).map(dayNum);if(!dates.length){$('ganttSummary').textContent='Nenhuma data cadastrada para este filtro.';return}const lo=Math.min(...dates),hi=Math.max(...dates);ganttState.start=lo;const needed=hi-lo+1;const span=needed<=14?14:needed<=31?31:90;$('ganttScale').value=String(span);setSpan(span);if(needed>90)$('ganttSummary').textContent+=' • O planejamento excede 90 dias; use as setas para navegar.';};
 function renderGantt(){
-const grid=$('ganttGrid');if(!grid)return;const scroll=$('ganttScroll'),oldX=scroll.scrollLeft,oldY=scroll.scrollTop;
+if ($('ganttContent').hidden) {
+  ganttDirty = true;
+  return;
+}
+ganttDirty = false;
+const grid=$('ganttGrid');const scroll=$('ganttScroll'),oldX=scroll.scrollLeft,oldY=scroll.scrollTop;
 const start=ganttState.start,span=ganttState.span,end=start+span-1,today=dayNum(localISO()),w=span===14?48:span===31?32:16,tl=span*w;grid.style.setProperty('--timeline',tl+'px');grid.style.setProperty('--day',w+'px');grid.replaceChildren();
 $('ganttPeriod').textContent=date(isoDay(start))+' – '+date(isoDay(end));
 const head=el('div',undefined,'gantt-row gantt-head'),hlabel=el('div','Atividade / responsável','gantt-label'),htrack=el('div',undefined,'gantt-track');const step=span===90?7:span===31?2:1;for(let i=0;i<span;i+=step){const tick=el('div',date(isoDay(start+i)).slice(0,5),'gantt-tick');tick.style.width=Math.min(step,span-i)*w+'px';htrack.append(tick)}head.append(hlabel,htrack);grid.append(head);
@@ -112,7 +389,7 @@ $('ganttSummary').textContent=list.length+' atividades · '+unscheduled+' com da
 
 
 $('quickAdd').onclick=()=>openEditor();
-for(const b of document.querySelectorAll('[data-nav]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-nav]'))x.classList.toggle('active',x===b);const target=b.dataset.nav;if(target==='commercial'||target==='finance'){ $('areaFilter').value=target==='commercial'?'James Growth':'Financeiro';$('statusFilter').value='';$('search').value='';renderRows();$('taskList').scrollIntoView({block:'start',behavior:'smooth'});}else{if(target==='overview'){$('areaFilter').value='';renderRows()}$(target).scrollIntoView({block:'start',behavior:'smooth'});}};
+for(const b of document.querySelectorAll('[data-nav]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-nav]'))x.classList.toggle('active',x===b);const target=b.dataset.nav;if(target==='ganttSection')setGanttExpanded(true);if(target==='commercial'||target==='finance'){ $('areaFilter').value=target==='commercial'?'James Growth':'Financeiro';$('statusFilter').value='';$('search').value='';renderRows();$('taskList').scrollIntoView({block:'start',behavior:'smooth'});}else{if(target==='overview'){$('areaFilter').value='';renderRows()}$(target).scrollIntoView({block:'start',behavior:'smooth'});}};
 $('reportGeneral').onclick=()=>$('report').click();
 async function copyAreaReport(a){const list=tasks.filter(t=>t.area===a),report=['Primax Growth — '+a,new Date().toLocaleString('pt-BR'),...list.map(t=>t.title+' | '+t.status+' | '+t.owner+' | '+t.priority+' | '+date(t.due_date)+' | '+t.notes)].join('\n');try{await navigator.clipboard.writeText(report);$('notice').textContent='Relatório de '+a+' copiado.';alert('Relatório copiado.');}catch{$('notice').textContent='Não foi possível copiar.';}}
 $('reportArea').onclick=()=>{const a=$('areaFilter').value;if(a)copyAreaReport(a);else{$('taskList').scrollIntoView({block:'start',behavior:'smooth'});$('notice').textContent='Selecione uma frente e volte ao relatório por empresa.';}};
