@@ -106,13 +106,13 @@ let assistant;
 let reviewSaved;
 let editorVersion = 0;
 
-async function askAssistant(messages, signal) {
+async function askAssistant(messages, signal, attachments = []) {
   const requestToken = token;
   if (!requestToken) throw Error('Entre no painel para conversar com o assistente.');
   const result = await fetch('/api/gestao-assistant', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + requestToken, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, attachments }),
     signal,
   });
   if (result.status === 401 && token === requestToken) {

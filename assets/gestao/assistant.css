@@ -23,3 +23,5 @@
 .assistant-source{font-size:12px;margin:0}
 #assistant :focus-visible{outline:2px solid #83d5ff;outline-offset:3px}
 @media(max-width:600px){.assistant-panel{padding:14px}.assistant-message{max-width:94%;padding:12px}.assistant-log{height:clamp(200px,39vh,400px);min-height:200px}.assistant-prompts button{padding:8px}.assistant-form{grid-template-columns:minmax(0,1fr) auto}.assistant-form button{min-width:70px}.assistant-form textarea{min-height:52px}}
+
+.assistant-attachments{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}.assistant-file-list{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}.assistant-file-chip{display:flex;align-items:center;gap:8px;max-width:100%;border:1px solid var(--line);padding:4px 8px;border-radius:10px}.assistant-file-chip span{overflow-wrap:anywhere;min-width:0;font-size:13px}.assistant-file-chip button{min-width:0;font-size:12px}.assistant-attachments small{font-size:12px}

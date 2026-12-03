@@ -66,7 +66,48 @@ export function mountAssistant({ root, ask, review }) {
   input.maxLength = 5000;
   const sendButton = element('button', 'Enviar', 'primary');
   sendButton.type = 'submit';
-  form.append(input, sendButton);
+  const attachmentBar = element('div',null,'assistant-attachments');
+  const fileInput = element('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'application/pdf,image/jpeg,image/png,image/webp';
+  fileInput.multiple = true;
+  fileInput.hidden = true;
+  fileInput.setAttribute('aria-label','Selecionar documentos ou imagens');
+  const attach = button('📎 Anexar PDF ou imagem',()=>fileInput.click());
+  const fileList = element('div',null,'assistant-file-list');
+  const hint = element('small','Até 3 arquivos · 2,5 MB no total · enviados à IA para análise','muted');
+  let selected = [];
+  function renderFiles(){
+    fileList.replaceChildren();
+    for (const file of selected){
+      const chip=element('div',null,'assistant-file-chip');
+      const remove=button('Remover',()=>{selected=selected.filter(f=>f!==file);renderFiles();});
+      remove.disabled=!!controller;
+      chip.append(element('span',file.name),remove);
+      fileList.append(chip);
+    }
+  }
+  fileInput.onchange=()=>{
+    const next=[...selected,...fileInput.files];
+    fileInput.value='';
+    if(next.length>3 || next.some(f=>!['application/pdf','image/jpeg','image/png','image/webp'].includes(f.type)||!f.size||f.name.length>200) || next.reduce((n,f)=>n+f.size,0)>2621440){
+      feedback.textContent='Selecione até 3 PDFs ou imagens válidas, total máximo de 2,5 MB.';
+      return;
+    }
+    selected=next;
+    feedback.textContent='';
+    renderFiles();
+  };
+  function encodeFile(file){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve({name:file.name,type:file.type,data:String(reader.result).split(',')[1]});
+      reader.onerror=()=>reject(Error('Não foi possível ler o arquivo.'));
+      reader.readAsDataURL(file);
+    });
+  }
+  attachmentBar.append(attach,fileInput,hint,fileList);
+  form.append(attachmentBar,input,sendButton);
   const feedback = element('p', null, 'assistant-feedback muted');
   feedback.setAttribute('role', 'status');
   panel.append(context, log, prompts, form, feedback);
@@ -127,27 +168,36 @@ export function mountAssistant({ root, ask, review }) {
 
   function busy(active) {
     sendButton.disabled = active;
+    attach.disabled = active;
+    fileInput.disabled = active;
+    renderFiles();
     sendButton.textContent = active ? 'Consultando…' : 'Enviar';
     for (const prompt of prompts.querySelectorAll('button')) prompt.disabled = active;
     form.setAttribute('aria-busy', String(active));
   }
 
   async function send(raw) {
-    const content = raw.trim();
+    const files = [...selected];
+    const content = raw.trim() || (files.length ? 'Analise os anexos e prepare um resumo executivo.' : '');
     if (!content || controller || destroyed) return;
     const request = new AbortController();
     controller = request;
     input.value = '';
-    showMessage('user', content);
+    const displayContent = content + (files.length ? '\nAnexos: ' + files.map(f=>f.name).join(', ') : '');
+    showMessage('user', displayContent);
     feedback.textContent = 'Consultando cronograma e assistente…';
     busy(true);
 
     try {
       const message = { role: 'user', content };
-      const data = await ask([...history, message].slice(-12), request.signal);
+      const attachments = await Promise.all(files.map(encodeFile));
+      if (controller !== request || destroyed) return;
+      const data = await ask([...history, message].slice(-12), request.signal, attachments);
       if (controller !== request || destroyed) return;
       if (typeof data.reply !== 'string' || !data.reply.trim()) throw Error('A IA não retornou uma resposta válida.');
-      history.push(message, { role: 'assistant', content: data.reply });
+      history.push({role:'user',content:(displayContent + (files.length?' (O conteúdo integral dos arquivos não permanece no histórico; reenvie se necessário.)':'')).slice(0,5000)}, { role: 'assistant', content: data.reply });
+      selected=[];
+      renderFiles();
       if (history.length > 12) history.splice(0, history.length - 12);
       const row = showMessage('assistant', data.reply);
       if (Array.isArray(data.actions)) for (const action of data.actions) row.append(renderSuggestion(action));
@@ -174,6 +224,8 @@ export function mountAssistant({ root, ask, review }) {
     controller?.abort();
     controller = null;
     history.length = 0;
+    selected=[];
+    renderFiles();
     input.value = '';
     feedback.textContent = '';
     busy(false);
