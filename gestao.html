@@ -36,9 +36,13 @@ body{background:radial-gradient(ellipse at 90% 0%,#10375d 0,transparent 36%),rad
 .calendar-tools[open]>*+*{margin-top:12px}
 @media(min-width:1000px){.overview-grid{grid-template-columns:minmax(0,1fr) minmax(240px,.38fr)}.overview-grid>.side-stack{grid-column:auto;grid-template-columns:1fr}}
 @media(max-width:999px){.overview-grid{grid-template-columns:1fr}}
+
+.agentbox button{width:100%;min-height:44px;font-size:13px;text-align:center}
+.assistant-mobile{display:none}
+@media(max-width:900px){.sidebar .assistant-mobile{display:flex}}
 </style></head><body><header><img src="/assets/gestao/primax-group.webp" width="780" height="260" alt="Primax Group"><div class="brandtitle"><strong>Primax Growth | <b>Gestão Estratégica</b></strong><small>Planejamento, cronograma e acompanhamento empresarial</small><div id="account" class="muted"></div></div><button id="logout" hidden>Sair</button></header>
 <main><section id="login" class="panel login stack"><span class="eyebrow">Ambiente restrito</span><h1>Acesso executivo</h1><p class="muted">Entre com sua conta Primax autorizada. O planejamento não é público.</p><form id="loginForm" class="stack"><label class="label">E-mail<input id="email" type="email" autocomplete="username" required></label><label class="label">Senha<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" id="enter">Entrar</button></form><p id="loginMsg" class="msg" role="status"></p></section>
-<section id="dashboard" hidden><div class="dashboard-shell"><aside class="sidebar" aria-label="Menu de gestão"><button class="navbtn active" data-nav="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H4V10"/><path d="M9 20v-7h6v7"/></svg>Visão Geral</button><button class="navbtn" data-nav="ganttSection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Cronograma</button><button class="navbtn" data-nav="commercial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-4m6 4V8m6 8V4"/></svg>Comercial</button><button class="navbtn" data-nav="operations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Operações</button><button class="navbtn" data-nav="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg>Financeiro</button><button class="navbtn" data-nav="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>Relatórios</button><button class="navbtn" id="marketingNav" data-nav="marketing" aria-controls="marketing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-4m6 4V8m6 8V4"/></svg>Marketing</button><div class="agentbox"><span class="eyebrow">Assistente estratégico</span><h2>✦ Primax Growth</h2><p>Agente de apoio ao planejamento, execução e acompanhamento empresarial.</p><a class="primary" href="https://chatgpt.com/plugins/plugins_6b10294cf7d08191b41ee74453568ae7" target="_blank" rel="noopener noreferrer">Abrir agente de IA</a><p>O agente é separado do painel. Copie o relatório para contextualizá-lo.</p></div></aside><div class="workspace" id="overview"><div id="workspaceOverview"><div class="intro"><div><span class="eyebrow">Central executiva • Visão geral</span><h1>Planejamento estratégico</h1><p class="muted">Gestão integrada e acompanhamento empresarial.</p></div><div class="actions"><button id="refresh">Atualizar</button><button id="report">Copiar relatório</button><button id="add" class="primary">+ Nova atividade</button></div></div><div class="kpis"><div class="panel kpi"><span class="metric-icon "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg></span><div class="metric-content"><small>Atividades</small><strong id="total">—</strong><small>Total planejado</small></div></div><div class="panel kpi"><span class="metric-icon alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 17H2L12 3Z"/><path d="M12 9v4m0 3v1"/></svg></span><div class="metric-content"><small>Pendências</small><strong id="pending">—</strong><small>Ações abertas ou bloqueadas</small></div></div><div class="panel kpi"><span class="metric-icon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg></span><div class="metric-content"><small>Em andamento</small><strong id="running">—</strong><small>Atividades em execução</small></div></div><div class="panel kpi"><span class="metric-icon ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><div class="metric-content"><small>Concluídas</small><strong id="completed">—</strong><small>Atividades finalizadas</small><div class="progress"><i id="progress"></i></div></div></div></div>
+<section id="dashboard" hidden><div class="dashboard-shell"><aside class="sidebar" aria-label="Menu de gestão"><button class="navbtn active" data-nav="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H4V10"/><path d="M9 20v-7h6v7"/></svg>Visão Geral</button><button class="navbtn assistant-mobile" id="assistantMobileNav" data-nav="assistant" aria-controls="assistant">✦ Assistente IA</button><button class="navbtn" data-nav="ganttSection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Cronograma</button><button class="navbtn" data-nav="commercial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-4m6 4V8m6 8V4"/></svg>Comercial</button><button class="navbtn" data-nav="operations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Operações</button><button class="navbtn" data-nav="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg>Financeiro</button><button class="navbtn" data-nav="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>Relatórios</button><button class="navbtn" id="marketingNav" data-nav="marketing" aria-controls="marketing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-4m6 4V8m6 8V4"/></svg>Marketing</button><div class="agentbox"><span class="eyebrow">Assistente estratégico</span><h2>✦ Primax Growth</h2><p>Analise o cronograma, organize prioridades e prepare tarefas.</p><button class="primary" id="assistantNav" data-nav="assistant" aria-controls="assistant">Abrir assistente de IA</button></div></aside><div class="workspace" id="overview"><div id="workspaceOverview"><div class="intro"><div><span class="eyebrow">Central executiva • Visão geral</span><h1>Planejamento estratégico</h1><p class="muted">Gestão integrada e acompanhamento empresarial.</p></div><div class="actions"><button id="refresh">Atualizar</button><button id="report">Copiar relatório</button><button id="add" class="primary">+ Nova atividade</button></div></div><div class="kpis"><div class="panel kpi"><span class="metric-icon "><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg></span><div class="metric-content"><small>Atividades</small><strong id="total">—</strong><small>Total planejado</small></div></div><div class="panel kpi"><span class="metric-icon alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 17H2L12 3Z"/><path d="M12 9v4m0 3v1"/></svg></span><div class="metric-content"><small>Pendências</small><strong id="pending">—</strong><small>Ações abertas ou bloqueadas</small></div></div><div class="panel kpi"><span class="metric-icon "><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg></span><div class="metric-content"><small>Em andamento</small><strong id="running">—</strong><small>Atividades em execução</small></div></div><div class="panel kpi"><span class="metric-icon ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><div class="metric-content"><small>Concluídas</small><strong id="completed">—</strong><small>Atividades finalizadas</small><div class="progress"><i id="progress"></i></div></div></div></div>
 <section class="panel task-queue" aria-labelledby="queueTitle">
   <div class="queue-header">
     <h2 id="queueTitle">Próximas tarefas</h2>
@@ -61,7 +65,7 @@ body{background:radial-gradient(ellipse at 90% 0%,#10375d 0,transparent 36%),rad
   <div id="quickTasks" class="compact-list"></div>
 </section>
 <div class="overview-grid"><section id="ganttSection" class="panel gantt section-anchor" aria-labelledby="ganttTitle"><div class="gantt-header"><div><h2 id="ganttTitle" class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Cronograma interativo</h2></div><button id="ganttToggle" aria-controls="ganttContent" aria-expanded="false">Abrir cronograma</button></div><div id="ganttContent" hidden><div class="gantt-controls"><button id="ganttToday">Hoje</button><button id="ganttPrev" aria-label="Período anterior">‹</button><span class="gantt-period" id="ganttPeriod"></span><button id="ganttNext" aria-label="Próximo período">›</button><label>Escala <select id="ganttScale"><option value="14">2 semanas</option><option value="31" selected>31 dias</option><option value="90">90 dias</option></select></label><label>Frente <select id="ganttArea"><option value="">Todas</option></select></label><label>Status <select id="ganttStatus"><option value="">Todos</option><option>Pendente</option><option>Em andamento</option><option>Bloqueada</option><option>Concluída</option></select></label><button id="ganttFit">Ver todas as datas</button></div><div class="gantt-legend"><span style="--swatch:#405e82">Pendente</span><span style="--swatch:#2589f5">Em andamento</span><span style="--swatch:#a56722">Bloqueada</span><span style="--swatch:#166e5c">Concluída</span><span class="late">Atrasada</span><span class="now">Hoje</span></div><div class="gantt-scroll" id="ganttScroll" tabindex="0" aria-label="Linha do tempo rolável"><div class="gantt-grid" id="ganttGrid"></div></div><p id="ganttSummary" class="muted" style="margin-top:10px" role="status"></p></div></section>
-<div class="side-stack"><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 9-9"/></svg>Progresso geral</h2><p class="muted" style="font-size:11px">Execução do planejamento</p><div class="donut-wrap"><div class="donut" id="donut"><div><strong id="percent">0%</strong>do plano</div></div><div class="donut-legend" id="donutLegend"></div></div></section><section id="reports" class="panel section-anchor"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>Relatórios</h2><p class="muted" style="font-size:11px">Análises e acompanhamento</p><div class="report-menu"><button id="reportGeneral">Progresso geral →</button><button id="reportArea">Por empresa / projeto →</button><button id="reportFinance">Custos e despesas →</button></div></section></div></div><div class="lower-grid"><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5"/></svg>Responsáveis</h2><div id="owners" class="compact-list"></div></section><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3h14l-3 5 3 5H5"/></svg>Prioridades</h2><div id="priorities" class="compact-list"></div></section><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Status por empresa</h2><div id="areas" class="areas"></div></section><section id="operations" class="panel section-anchor"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg>Acompanhamento operacional</h2><div id="deadlines" class="compact-list"></div><p class="muted" style="font-size:11px;margin-top:10px">Apenas prazos cadastrados.</p></section></div><section id="taskList" class="panel section-anchor"><h2 id="tableHeading">Cronograma de execução</h2><div class="filters"><input id="search" placeholder="Buscar atividade ou responsável" aria-label="Buscar"><select id="areaFilter" aria-label="Filtrar frente"><option value="">Todas as frentes</option></select><select id="statusFilter" aria-label="Filtrar status"><option value="">Todos os status</option><option>Pendente</option><option>Em andamento</option><option>Bloqueada</option><option>Concluída</option></select></div><div class="tablewrap"><table><thead><tr><th>Atividade</th><th>Frente</th><th>Responsável</th><th>Prioridade</th><th>Prazo</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p id="notice" role="status" class="msg"></p></section></div><section id="marketing" aria-label="Marketing" hidden></section></div></div></section></main>
+<div class="side-stack"><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 9-9"/></svg>Progresso geral</h2><p class="muted" style="font-size:11px">Execução do planejamento</p><div class="donut-wrap"><div class="donut" id="donut"><div><strong id="percent">0%</strong>do plano</div></div><div class="donut-legend" id="donutLegend"></div></div></section><section id="reports" class="panel section-anchor"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>Relatórios</h2><p class="muted" style="font-size:11px">Análises e acompanhamento</p><div class="report-menu"><button id="reportGeneral">Progresso geral →</button><button id="reportArea">Por empresa / projeto →</button><button id="reportFinance">Custos e despesas →</button></div></section></div></div><div class="lower-grid"><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5"/></svg>Responsáveis</h2><div id="owners" class="compact-list"></div></section><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3h14l-3 5 3 5H5"/></svg>Prioridades</h2><div id="priorities" class="compact-list"></div></section><section class="panel"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Status por empresa</h2><div id="areas" class="areas"></div></section><section id="operations" class="panel section-anchor"><h2 class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg>Acompanhamento operacional</h2><div id="deadlines" class="compact-list"></div><p class="muted" style="font-size:11px;margin-top:10px">Apenas prazos cadastrados.</p></section></div><section id="taskList" class="panel section-anchor"><h2 id="tableHeading">Cronograma de execução</h2><div class="filters"><input id="search" placeholder="Buscar atividade ou responsável" aria-label="Buscar"><select id="areaFilter" aria-label="Filtrar frente"><option value="">Todas as frentes</option></select><select id="statusFilter" aria-label="Filtrar status"><option value="">Todos os status</option><option>Pendente</option><option>Em andamento</option><option>Bloqueada</option><option>Concluída</option></select></div><div class="tablewrap"><table><thead><tr><th>Atividade</th><th>Frente</th><th>Responsável</th><th>Prioridade</th><th>Prazo</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p id="notice" role="status" class="msg"></p></section></div><section id="marketing" aria-label="Marketing" hidden></section><section id="assistant" aria-label="Assistente estratégico" hidden></section></div></div></section></main>
 <dialog id="editor"><form id="taskForm" class="stack"><h2 id="editTitle">Atividade</h2><label class="label">Atividade<input name="title" required maxlength="300"></label><div class="two"><label class="label">Frente<select name="area"><option>James Growth</option><option>Primax Facilities</option><option>Fazenda</option><option>Açougues</option><option>Financeiro</option></select></label><label class="label">Responsável<select name="owner"><option>A definir</option><option>James</option><option>Wilker</option><option>James e Wilker</option></select></label><label class="label">Prioridade<select name="priority"><option>Normal</option><option>Alta</option><option>Urgente</option></select></label><label class="label">Status<select name="status"><option>Pendente</option><option>Em andamento</option><option>Bloqueada</option><option>Concluída</option></select></label><label class="label">Início<input name="start_date" type="date"></label><label class="label">Prazo<input name="due_date" type="date"></label></div><label class="label">Observações<textarea name="notes" maxlength="5000"></textarea></label>
 <details id="taskCalendarDetails" class="calendar-tools">
   <summary>Google Calendar</summary>
@@ -98,6 +102,69 @@ let token = '', tasks = [], editing = null, timer, syncRequest;
 let tasksSnapshot = null, renderedDay = '', syncFailed = false, signedInOwner = '';
 let taskCalendar;
 let marketing;
+let assistant;
+let reviewSaved;
+let editorVersion = 0;
+
+async function askAssistant(messages, signal) {
+  const requestToken = token;
+  if (!requestToken) throw Error('Entre no painel para conversar com o assistente.');
+  const result = await fetch('/api/gestao-assistant', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + requestToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages }),
+    signal,
+  });
+  if (result.status === 401 && token === requestToken) {
+    endSession();
+    $('loginMsg').textContent = 'Sessão encerrada. Entre novamente.';
+    throw Error($('loginMsg').textContent);
+  }
+  const data = await result.json();
+  if (!result.ok) throw Error(data.error || 'Não foi possível consultar a IA.');
+  return data;
+}
+
+async function reviewAssistantAction(action, onSaved) {
+  const requestToken = token;
+  if (!requestToken || $('assistant').hidden) return false;
+  let task = null;
+  if (action.operation === 'update') {
+    const params = new URLSearchParams({
+      select: taskFields.join(','), id: 'eq.' + action.task_id, limit: '1',
+    });
+    const rows = await request('/rest/v1/primax_growth_tasks?' + params);
+    if (requestToken !== token || $('assistant').hidden) return false;
+    task = rows[0];
+    if (!task || task.updated_at !== action.expectedUpdatedAt) {
+      throw Error('A atividade foi atualizada. Peça à IA uma nova análise antes de revisar.');
+    }
+  } else if (action.operation !== 'create') {
+    throw Error('A proposta de atividade não é válida.');
+  }
+  openEditor(task);
+  for (const [field, value] of Object.entries(action.changes || {})) {
+    const element = $('taskForm').elements.namedItem(field);
+    if (element && taskFields.includes(field) && !['id', 'updated_at'].includes(field)) element.value = value;
+  }
+  reviewSaved = onSaved;
+  $('editMsg').textContent = 'Revise a proposta da IA e clique em Salvar atividade para confirmar.';
+  return true;
+}
+
+async function openAssistant() {
+  const root = $('assistant');
+  if (!token || root.hidden || assistant) return;
+  const openingToken = token;
+  root.replaceChildren(el('p', 'Carregando assistente…', 'muted'));
+  try {
+    const module = await import('/assets/gestao/assistant.js');
+    if (token !== openingToken || root.hidden) return;
+    assistant ||= module.mountAssistant({ root, ask: askAssistant, review: reviewAssistantAction });
+  } catch {
+    if (token === openingToken && !root.hidden) root.replaceChildren(el('p', 'Não foi possível abrir o assistente. Tente novamente.', 'muted'));
+  }
+}
 
 async function readMarketing(filters, signal) {
   if (!token) throw Error('Entre no painel para consultar o marketing.');
@@ -128,28 +195,37 @@ async function openMarketing() {
   marketing.show();
 }
 
-function switchWorkspace(showMarketing) {
-  const root = $('marketing');
-  if (root.hidden === !showMarketing) {
-    if (showMarketing) openMarketing();
-    return;
+function switchWorkspace(target) {
+  const marketRoot = $('marketing');
+  const assistantRoot = $('assistant');
+  const overviewRoot = $('workspaceOverview');
+  const showMarketing = target === 'marketing';
+  const showAssistant = target === 'assistant';
+  const showOverview = !showMarketing && !showAssistant;
+  const changed = overviewRoot.hidden === showOverview || marketRoot.hidden === showMarketing || assistantRoot.hidden === showAssistant;
+  if (changed) {
+    marketRoot.hidden = !showMarketing;
+    assistantRoot.hidden = !showAssistant;
+    overviewRoot.hidden = !showOverview;
+    if (!showMarketing) marketing?.hide();
+    if (!showOverview) {
+      syncRequest?.abort();
+      syncRequest = null;
+    } else if (token) load();
+
+    const url = new URL(location.href);
+    url.hash = showMarketing ? 'marketing' : showAssistant ? 'assistente' : '';
+    history.replaceState(history.state, '', url);
+    updateSyncTimer();
   }
-  root.hidden = !showMarketing;
-  $('workspaceOverview').hidden = showMarketing;
-  const url = new URL(location.href);
   if (showMarketing) {
-    url.hash = 'marketing';
-    syncRequest?.abort();
-    syncRequest = null;
     openMarketing();
-    root.scrollIntoView({ block: 'start' });
-  } else {
-    url.hash = '';
-    marketing?.hide();
-    if (token) load();
+    marketRoot.scrollIntoView({ block: 'start' });
   }
-  history.replaceState(history.state, '', url);
-  updateSyncTimer();
+  if (showAssistant) {
+    openAssistant();
+    assistantRoot.scrollIntoView({ block: 'start' });
+  }
 }
 
 async function request(path, opts = {}) {
@@ -192,6 +268,11 @@ function endSession() {
   token = '';
   marketing?.hide();
   marketing = null;
+  assistant?.destroy();
+  assistant = null;
+  reviewSaved = null;
+  $('assistant').replaceChildren();
+  $('assistant').hidden = true;
   $('marketing').replaceChildren();
   $('marketing').hidden = true;
   $('workspaceOverview').hidden = false;
@@ -248,6 +329,7 @@ $('loginForm').addEventListener('submit', async e => {
     $('dashboard').hidden = false;
     $('logout').hidden = false;
     if (location.hash === '#marketing') $('marketingNav').click();
+    else if (location.hash === '#assistente') $('assistantNav').click();
     else {
       await load();
       updateSyncTimer();
@@ -387,7 +469,7 @@ $('deadlines').replaceChildren();const dl=open.filter(t=>t.due_date).sort((a,b)=
 
 function renderRows(){const q=$('search').value.toLowerCase(),a=$('areaFilter').value,s=$('statusFilter').value;const filtered=tasks.filter(t=>(!a||t.area===a)&&(!s||t.status===s)&&(t.title+' '+t.owner).toLowerCase().includes(q));$('rows').replaceChildren();for(const t of filtered){const tr=el('tr');tr.append(el('td',t.title),el('td',t.area),el('td',t.owner));const p=el('td');p.append(el('span',t.priority,'chip '+(t.priority==='Urgente'?'urgent':'')));tr.append(p,el('td',date(t.due_date)));const st=el('td');st.append(el('span',t.status,'chip '+(t.status==='Concluída'?'done':t.status==='Bloqueada'?'blocked':'')));const act=el('td'),b=el('button','Editar');b.onclick=()=>openEditor(t);act.append(b);tr.append(st,act);$('rows').append(tr);}if(!filtered.length){const tr=el('tr'),td=el('td','Nenhuma atividade encontrada.','muted');td.colSpan=7;tr.append(td);$('rows').append(tr);}}
 for(const a of areas)$('areaFilter').append(new Option(a,a));for(const id of ['areaFilter','statusFilter','search'])$(id).addEventListener(id==='search'?'input':'change',renderRows);
-function openEditor(t){editing=t||null;$('taskForm').reset();$('editTitle').textContent=t?'Editar atividade':'Nova atividade';$('editMsg').textContent='';if(t)for(const n of ['title','area','owner','priority','status','start_date','due_date','notes'])$('taskForm').elements[n].value=t[n]||'';$('taskCalendarDetails').open = false;taskCalendar?.showTask(editing);$('editor').showModal();}
+function openEditor(t){editorVersion++;reviewSaved=null;editing=t||null;$('taskForm').reset();$('editTitle').textContent=t?'Editar atividade':'Nova atividade';$('editMsg').textContent='';if(t)for(const n of ['title','area','owner','priority','status','start_date','due_date','notes'])$('taskForm').elements[n].value=t[n]||'';$('taskCalendarDetails').open = false;taskCalendar?.showTask(editing);$('editor').showModal();}
 $('add').onclick=()=>openEditor();$('cancel').onclick=()=>$('editor').close();$('refresh').onclick=()=>load({ restart: true, announce: true });
 $('taskCalendarDetails').ontoggle = async () => {
   if (!$('taskCalendarDetails').open || !$('editor').open || !token) return;
@@ -406,7 +488,49 @@ $('taskCalendarDetails').ontoggle = async () => {
   }
   if (token && $('taskCalendarDetails').open && $('editor').open) taskCalendar.prepare();
 };
-$('taskForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));f.title=f.title.trim();if(!f.title){$('editMsg').textContent='Informe o título.';return}f.start_date=f.start_date||null;f.due_date=f.due_date||null;if(f.start_date&&f.due_date&&f.start_date>f.due_date){$('editMsg').textContent='O prazo deve ser igual ou posterior ao início.';return}f.updated_at=new Date().toISOString();$('save').disabled=true;try{const path='/rest/v1/primax_growth_tasks'+(editing?'?id=eq.'+encodeURIComponent(editing.id)+'&updated_at=eq.'+encodeURIComponent(editing.updated_at):'');const r=await request(path,{method:editing?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(f)});if(!r||!r.length)throw Error('A atividade mudou em outra sessão. Feche e atualize antes de editar.');$('editor').close();await load({ restart: true });}catch(e){$('editMsg').textContent=e.message;}finally{$('save').disabled=false;}};
+$('taskForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.currentTarget));
+  f.title = f.title.trim();
+  if (!f.title) {
+    $('editMsg').textContent = 'Informe o título.';
+    return;
+  }
+  f.start_date = f.start_date || null;
+  f.due_date = f.due_date || null;
+  if (f.start_date && f.due_date && f.start_date > f.due_date) {
+    $('editMsg').textContent = 'O prazo deve ser igual ou posterior ao início.';
+    return;
+  }
+  f.updated_at = new Date().toISOString();
+  const requestToken = token;
+  const version = editorVersion;
+  const savedCallback = reviewSaved;
+  const task = editing;
+  $('save').disabled = true;
+  try {
+    const path = '/rest/v1/primax_growth_tasks' + (task
+      ? '?id=eq.' + encodeURIComponent(task.id) + '&updated_at=eq.' + encodeURIComponent(task.updated_at)
+      : '');
+    const r = await request(path, {
+      method: task ? 'PATCH' : 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(f),
+    });
+    if (!r || !r.length) throw Error('A atividade mudou em outra sessão. Feche e atualize antes de editar.');
+    if (token !== requestToken) return;
+    if (editorVersion === version) {
+      reviewSaved = null;
+      $('editor').close();
+    }
+    savedCallback?.();
+    await load({ restart: true });
+  } catch (error) {
+    if (token === requestToken && editorVersion === version) $('editMsg').textContent = error.message;
+  } finally {
+    $('save').disabled = false;
+  }
+};
 $('report').onclick=async()=>{const report=['Primax Growth — Relatório de execução',new Date().toLocaleString('pt-BR'),...areas.flatMap(a=>['',a,...tasks.filter(t=>t.area===a).map(t=>t.title+' | '+t.status+' | '+t.owner+' | '+t.priority+' | Prazo: '+date(t.due_date))])].join('\n');try{await navigator.clipboard.writeText(report);$('notice').textContent='Relatório copiado.';}catch{$('notice').textContent='Não foi possível copiar o relatório.';}};
 
 const DAY=86400000;
@@ -452,7 +576,7 @@ $('ganttSummary').textContent=list.length+' atividades · '+unscheduled+' com da
 
 
 $('quickAdd').onclick=()=>openEditor();
-for(const b of document.querySelectorAll('[data-nav]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-nav]'))x.classList.toggle('active',x===b);const target=b.dataset.nav;switchWorkspace(target==='marketing');if(target==='marketing')return;if(target==='ganttSection')setGanttExpanded(true);if(target==='commercial'||target==='finance'){ $('areaFilter').value=target==='commercial'?'James Growth':'Financeiro';$('statusFilter').value='';$('search').value='';renderRows();$('taskList').scrollIntoView({block:'start',behavior:'smooth'});}else{if(target==='overview'){$('areaFilter').value='';renderRows()}$(target).scrollIntoView({block:'start',behavior:'smooth'});}};
+for(const b of document.querySelectorAll('[data-nav]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-nav]'))x.classList.toggle('active',x.dataset.nav===b.dataset.nav);const target=b.dataset.nav;switchWorkspace(target);if(target==='marketing'||target==='assistant')return;if(target==='ganttSection')setGanttExpanded(true);if(target==='commercial'||target==='finance'){ $('areaFilter').value=target==='commercial'?'James Growth':'Financeiro';$('statusFilter').value='';$('search').value='';renderRows();$('taskList').scrollIntoView({block:'start',behavior:'smooth'});}else{if(target==='overview'){$('areaFilter').value='';renderRows()}$(target).scrollIntoView({block:'start',behavior:'smooth'});}};
 $('reportGeneral').onclick=()=>$('report').click();
 async function copyAreaReport(a){const list=tasks.filter(t=>t.area===a),report=['Primax Growth — '+a,new Date().toLocaleString('pt-BR'),...list.map(t=>t.title+' | '+t.status+' | '+t.owner+' | '+t.priority+' | '+date(t.due_date)+' | '+t.notes)].join('\n');try{await navigator.clipboard.writeText(report);$('notice').textContent='Relatório de '+a+' copiado.';alert('Relatório copiado.');}catch{$('notice').textContent='Não foi possível copiar.';}}
 $('reportArea').onclick=()=>{const a=$('areaFilter').value;if(a)copyAreaReport(a);else{$('taskList').scrollIntoView({block:'start',behavior:'smooth'});$('notice').textContent='Selecione uma frente e volte ao relatório por empresa.';}};
