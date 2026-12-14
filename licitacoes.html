@@ -495,13 +495,13 @@ for(const id of ['calShowMore','calShowMoreBottom'])$(id).onclick=()=>{calQueueL
 
 function calHeatLevel(value,max){return value>0&&max>0?Math.min(5,Math.max(1,Math.ceil(Math.sqrt(value/max)*5))):0}
 function pnNationalMap(raw){const r=map(raw);return {...r,publicado:raw.dataPublicacaoPncp||raw.dataPublicacaoPNCP||null,numero_compra:raw.numeroCompra||'',processo:raw.processo||'',homologado:raw.valorTotalHomologado??null,segmentos:cats(r.objeto),last_seen:new Date().toISOString()}}
-function pnMerge(m,data){for(const raw of data){const r=pnNationalMap(raw);if(r.pncp_id)m.set(r.pncp_id,r)}}
+function pnMerge(m,data){for(const raw of data){const r=pnNationalMap(raw);if(r.pncp_id&&(m.has(r.pncp_id)||m.size<50000))m.set(r.pncp_id,r)}}
 function pnJob(mode,uf,mod,from,to){return {mode,uf,mod,from,to,next:1,pages:null,total:null}}
 function pnDone(job){return job.pages!==null&&job.next>job.pages}
-function pnPageProgress(jobs){return {done:jobs.reduce((n,j)=>n+j.next-1,0),total:jobs.reduce((n,j)=>n+(j.pages??1),0),complete:jobs.length>0&&jobs.every(pnDone)}}
-async function pnBatch(run,active,onUpdate){for(let i=0;i<8;i++){if(!active())return;const j=run.jobs.find(x=>!pnDone(x));if(!j||run.data.size>=50000||j.next>10000)break;const p=new URLSearchParams({mode:j.mode,uf:j.uf,mod:j.mod,from:j.from,to:j.to,page:String(j.next)}),r=await fetch('/api/licitacoes-nacional?'+p,{signal:run.controller.signal}),body=await r.json();if(!active())return;if(!r.ok||!Array.isArray(body.data)||!Number.isInteger(body.totalPaginas)||body.totalPaginas<0)throw Error(body.error||'Resposta inválida do PNCP');pnMerge(run.data,body.data);j.pages=body.totalPaginas;j.total=body.totalRegistros;j.next++;onUpdate()} }
+function pnPageProgress(jobs){return {done:jobs.reduce((n,j)=>n+Math.min(j.next-1,Math.max(1,j.pages??1)),0),total:jobs.reduce((n,j)=>n+Math.max(1,j.pages??1),0),complete:jobs.length>0&&jobs.every(pnDone)}}
+async function pnBatch(run,active,onUpdate){for(let i=0;i<8;i++){if(!active())return;const available=run.jobs.filter(x=>!pnDone(x)&&x.next<=10000).sort((a,b)=>a.next-b.next);const j=available[0];if(!j||run.data.size>=50000)break;const p=new URLSearchParams({mode:j.mode,uf:j.uf,mod:j.mod,from:j.from,to:j.to,page:String(j.next)}),r=await fetch('/api/licitacoes-nacional?'+p,{signal:run.controller.signal}),body=await r.json();if(!active())return;if(!r.ok||!Array.isArray(body.data)||!Number.isInteger(body.totalPaginas)||body.totalPaginas<0)throw Error(body.error||'Resposta inválida do PNCP');pnMerge(run.data,body.data);j.pages=body.totalPaginas;j.total=body.totalRegistros;j.next++;onUpdate()} }
 function pnLimited(run){return run.data.size>=50000||run.jobs.some(j=>!pnDone(j)&&j.next>10000)}
-function pnCoverage(run){if(!run)return 'sem consulta nacional';const p=pnPageProgress(run.jobs);return (p.complete?'páginas informadas pelo PNCP concluídas':pnLimited(run)?'limite de segurança atingido · parcial':'consulta parcial')+' · '+p.done+' / '+p.total+' páginas conhecidas · '+run.data.size+' processos únicos'}
+function pnCoverage(run){if(!run)return 'sem consulta nacional';const p=pnPageProgress(run.jobs);return (pnLimited(run)?'limite de segurança atingido · cobertura a conferir':p.complete?'páginas informadas pelo PNCP concluídas':'consulta parcial')+' · '+p.done+' / '+p.total+' páginas conhecidas · '+run.data.size+' processos únicos'}
 let cnRun=null,cnBusy=false,cnGen=0;
 function cnNational(){return $('cnMode').value==='national'}
 function cnRows(){return cnRun&&cnRun.month===calMonth?[...cnRun.data.values()]:[]}
