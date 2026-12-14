@@ -1,0 +1,9 @@
+const UFS=/^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO|BR)$/;
+function date(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;const n=Date.parse(v+'T00:00:00Z');return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===v?n:null}
+export default async function handler(req,res){
+ if(req.method!=='GET')return res.status(405).json({error:'Método inválido'});
+ const q=req.query||{},uf=String(q.uf||'BR'),mode=String(q.mode||'proposal'),mod=String(q.mod||''),page=Number(q.page||1),from=String(q.from||''),to=String(q.to||''),a=date(from),b=date(to);
+ if(!UFS.test(uf)||!['proposal','publication'].includes(mode)||!Number.isInteger(page)||page<1||page>10000||!/^([1-9]|1[0-3])?$/.test(mod)||b===null||mode==='publication'&&(!mod||a===null||a>b||b-a>62*86400000))return res.status(400).json({error:'Filtros inválidos'});
+ const params=new URLSearchParams({dataFinal:to.replace(/-/g,''),pagina:String(page),tamanhoPagina:'50'});if(uf!=='BR')params.set('uf',uf);if(mod)params.set('codigoModalidadeContratacao',mod);if(mode==='publication')params.set('dataInicial',from.replace(/-/g,''));
+ try{const r=await fetch('https://pncp.gov.br/api/consulta/v1/contratacoes/'+(mode==='publication'?'publicacao':'proposta')+'?'+params,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(9000)});if(r.status===204)return res.json({data:[],totalPaginas:0,totalRegistros:0});if(!r.ok)return res.status(502).json({error:'PNCP indisponível: HTTP '+r.status});const j=await r.json();if(!Array.isArray(j.data)||!Number.isInteger(Number(j.totalPaginas))||Number(j.totalPaginas)<0)return res.status(502).json({error:'Formato inesperado do PNCP'});res.setHeader('Cache-Control','public, s-maxage=120, stale-while-revalidate=60');return res.json({data:j.data,totalPaginas:Number(j.totalPaginas),totalRegistros:Number(j.totalRegistros)||0});}catch{return res.status(502).json({error:'Não foi possível consultar o PNCP. Repita o lote.'})}
+}
