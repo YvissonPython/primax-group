@@ -17,7 +17,7 @@ const ures=await fetch(base+'/auth/v1/user',{headers,signal:AbortSignal.timeout(
 const member=await fetch(base+'/rest/v1/primax_growth_members?select=user_id&user_id=eq.'+encodeURIComponent(u.id),{headers,signal:AbortSignal.timeout(5000)});if(!member.ok||!(await member.json()).length)return res.status(403).json({error:'Acesso restrito'});
 const key=process.env.OPENAI_API_KEY;if(!key)return res.status(503).json({error:'OpenAI não configurada no servidor.'});
 if(limits.size>500)limits.clear();if(Date.now()-(limits.get(u.id)||0)<30000)return res.status(429).json({error:'Aguarde 30 segundos entre consultas neste servidor.'});limits.set(u.id,Date.now());
-if(mode==='image_import')return extractQuotes(b,res,key);
+if(mode==='image_import')return await extractQuotes(b,res,key);
 const snap=await fetch(base+'/rest/v1/rpc/primax_copiloto_snapshot',{method:'POST',headers,body:JSON.stringify({p_scope:scope}),signal:AbortSignal.timeout(12000)});if(!snap.ok)return res.status(502).json({error:'Não foi possível consultar os indicadores autorizados.'});const context=await snap.json();if(context?.escopo!==scope||!context.consultado_em)return res.status(502).json({error:'Contexto indisponível'});
 if(mode==='decision'){
  const read=async(table,params)=>{const r=await fetch(base+'/rest/v1/'+table+'?'+new URLSearchParams(params),{headers,signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('Fonte indisponível');const data=await r.json();if(!Array.isArray(data))throw Error('Fonte inválida');return data};
