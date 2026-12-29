@@ -14,7 +14,7 @@ if(mode==='decision'&&(!/^[A-Za-z0-9-]{14,35}\/\d{4}$/.test(pncp)||!item||item.l
 if(!scopes.includes(scope)||!Object.hasOwn(modes,mode)||question.length>1200||(mode==='pergunta'&&!question)||b?.consent!==true)return res.status(400).json({error:'Selecione escopo e modo, informe pergunta quando necessário e autorize envio.'});
 try{const headers={apikey:publicKey,Authorization:auth,'Content-Type':'application/json'};
 const ures=await fetch(base+'/auth/v1/user',{headers,signal:AbortSignal.timeout(5000)});if(!ures.ok)return res.status(401).json({error:'Sessão inválida'});const u=await ures.json();if(!u.id)return res.status(401).json({error:'Sessão inválida'});
-const member=await fetch(base+'/rest/v1/primax_growth_members?select=user_id&user_id=eq.'+encodeURIComponent(u.id),{headers,signal:AbortSignal.timeout(5000)});if(!member.ok||!(await member.json()).length)return res.status(403).json({error:'Acesso restrito'});
+const member=await fetch(base+'/rest/v1/primax_licita_authorized?select=user_id&user_id=eq.'+encodeURIComponent(u.id),{headers,signal:AbortSignal.timeout(5000)});if(!member.ok||!(await member.json()).length)return res.status(403).json({error:'Acesso restrito'});
 const key=process.env.OPENAI_API_KEY;if(!key)return res.status(503).json({error:'OpenAI não configurada no servidor.'});
 if(limits.size>500)limits.clear();if(Date.now()-(limits.get(u.id)||0)<30000)return res.status(429).json({error:'Aguarde 30 segundos entre consultas neste servidor.'});limits.set(u.id,Date.now());
 if(mode==='image_import')return await extractQuotes(b,res,key);
