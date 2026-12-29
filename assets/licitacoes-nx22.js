@@ -128,7 +128,7 @@ function nx22Mission(){
  if(doc.loaded){const words=[doc.expired.length?doc.expired.length+' validade(s) vencida(s)':null,doc.soon.length?doc.soon.length+' próxima(s) do vencimento':null,doc.unknown.length?doc.unknown.length+' sem validade registrada':null].filter(Boolean);msg.append(el('span',words.length?words.join(' · ')+' — revisar conforme edital.':'Validades indicativas sem alerta imediato.'),el('small','CNAE-base: 04/12/2026. CREA, balanços e certidões são evidências a conferir; capital social e ativo não são dinheiro disponível.'))}
  else msg.append(el('span','Aguardando catálogo documental privado.'));
  const result=$('nx22MissionRows');result.replaceChildren();
- for(const r of ranked.slice(0,5)){const e=nx22Evaluate(r,ctx),d=el('article',undefined,'nx22-mini'),info=el('div',undefined,'stack'),action=el('div',undefined,'row');info.append(el('small',e.fit.category+' · '+(r.uf||'UF a confirmar')),el('strong',String(r.objeto||'').slice(0,180)),el('small',(r.orgao||'Órgão não informado')+' · '+e.tier));action.append(nx22ScoreBadge(r));if(r.pncp_id){const b=el('button','Ficha');b.type='button';b.onclick=()=>openExecDrawer(r);action.append(b)}else{const a=el('a','Fonte oficial'),url=msOriginLink(r);if(url){a.href=url;a.target='_blank';a.rel='noopener noreferrer';action.append(a)}}d.append(info,action);result.append(d)}
+ if(typeof nx221RenderMissionRows==='function'&&$('nx221Detail'))nx221RenderMissionRows(result,ranked,ctx);else for(const r of ranked.slice(0,5)){const e=nx22Evaluate(r,ctx),d=el('article',undefined,'nx22-mini'),info=el('div',undefined,'stack'),action=el('div',undefined,'row');info.append(el('small',e.fit.category+' · '+(r.uf||'UF a confirmar')),el('strong',String(r.objeto||'').slice(0,180)),el('small',(r.orgao||'Órgão não informado')+' · '+e.tier));action.append(nx22ScoreBadge(r));if(r.pncp_id){const b=el('button','Ficha');b.type='button';b.onclick=()=>openExecDrawer(r);action.append(b)}else{const a=el('a','Fonte oficial'),url=msOriginLink(r);if(url){a.href=url;a.target='_blank';a.rel='noopener noreferrer';action.append(a)}}d.append(info,action);result.append(d)}
  if(!ranked.length)result.append(el('p','Nenhum candidato aderente na amostra carregada. Use Garimpar agora para consultar as fontes.','muted'));
  nx22Signals();
 }
@@ -157,3 +157,104 @@ function nx22Init(){
  for(const g of sideGroups)if(g.dataset.sideGroup!=='command')sidePrefs[g.dataset.sideGroup]=true;
  syncSideGroups();
 }
+
+/* NEXUS 22.1 — decision-first workspace. Presentation only; existing score,
+   catalogue, RLS, capture and portfolio rules are preserved. */
+function nx221Money(r){const v=calKnownValue(r);return v===null?'Valor não informado':money(v)}
+function nx221Deadline(r,e){
+ const state=calStatus(r),label=state==='open'?(e.days===null?'Aberta · prazo a confirmar':e.days<=1?'Até 24h':Math.ceil(e.days)+' dias'):state==='future'?'Abertura futura':state==='review'?'A confirmar':state==='cancelled'?'Cancelada':state==='suspended'?'Suspensa':'Encerrada';
+ const box=el('div',undefined,'nx221-deadline'),chip=el('span',label,'nx221-time');
+ chip.dataset.tone=state==='open'?(e.days!==null&&e.days<=3?'urgent':'open'):state==='future'?'future':'neutral';
+ box.append(chip,el('small',r.sourceDeadline||labelDate(r.prazo)));return box
+}
+function nx221Priority(r,e){
+ const root=el('div',undefined,'nx221-priority'),score=el('strong',String(e.score),'nx221-number'),scale=el('span',undefined,'nx221-scale'),fill=el('span');
+ score.title='Prioridade de triagem / 100 · não é probabilidade de vitória';
+ root.dataset.tone=e.blocked?'blocked':e.fit.strength==='none'?'low':e.fit.strength==='review'?'review':'high';
+ fill.style.width=Math.max(0,Math.min(100,e.score))+'%';scale.append(fill);
+ const fit=el('small',e.blocked?'Impedimento':e.fit.strength==='direct'?'Aderência direta':e.fit.strength==='review'?'Conferir escopo':'Fora do foco');
+ root.append(score,scale,fit);return root
+}
+function nx221Details(r,make){
+ const dialog=$('nx221Detail'),body=$('nx221DetailBody');body.replaceChildren(make(r));dialog.showModal()
+}
+function nx221Btn(label,action,cls){const b=el('button',label,cls);b.type='button';b.onclick=action;return b}
+function nx221Results(root,list,make){
+ const mobile=matchMedia('(max-width:760px)').matches;
+ if(root.id!=='ms17Rows'||nx21Layout==='cards'||(nx21Layout==='list'&&!mobile))return nx221OldResults(root,list,make);
+ const wrap=el('div',undefined,'nx221-tablewrap'),table=el('table',undefined,'nx221-table'),head=el('thead'),hr=el('tr');
+ for(const text of ['Prioridade','Objeto / órgão','Valor estimado','Prazo / local','Ações']){const th=el('th',text);th.scope='col';hr.append(th)}head.append(hr);table.append(head);
+ const tbody=el('tbody'),ctx=nx22Context();
+ for(const r of list){
+  const e=nx22Evaluate(r,ctx),tr=el('tr'),fit=el('td',undefined,'nx221-col-score'),obj=el('td',undefined,'nx221-col-object'),amount=el('td',undefined,'nx221-col-money'),date=el('td',undefined,'nx221-col-date'),actions=el('td',undefined,'nx221-col-actions'),valid=/^[A-Za-z0-9]{14}-1-\d+\/\d{4}$/.test(r.pncp_id||'');
+  fit.append(nx221Priority(r,e));const title=el('button',String(r.objeto||'Objeto não informado'),'nx221-title-button');title.type='button';title.title=r.objeto||'Objeto não informado';title.onclick=()=>valid?openExecDrawer(r):nx221Details(r,make);
+  const org=el('small',r.orgao||'Órgão não informado','nx221-org'),source=el('small',ms18Portal(r)+' · '+(r.modalidade||'Modalidade não informada'),'nx221-source');
+  obj.append(title,org,source);if(e.blocked||e.doc.expired.length||e.doc.unknown.length||e.fit.technical){const gate=el('small',e.blocked?'Revisar impedimento':e.fit.technical?'Conferir CAT / atestados'+(e.doc.expired.length||e.doc.unknown.length?' e documentos':''):'Conferir documentação','nx221-gate');obj.append(gate)}const portfolio=ctx.portfolio.get(r.pncp_id);
+  if(portfolio){const owner=el('div',undefined,'nx221-owner');owner.append(nx211Ownership(r));obj.append(owner)}
+  amount.append(el('strong',nx221Money(r)));date.append(nx221Deadline(r,e),el('small',[r.municipio,r.uf].filter(Boolean).join(' / ')||'Local a confirmar','nx221-location'));
+  const group=el('div',undefined,'nx221-row-actions');
+  if(valid){group.append(nx221Btn('Ficha',()=>openExecDrawer(r),'nx221-ficha'));const save=portfolioButton(r,'ms17Status');save.classList.remove('primary');save.classList.add('nx221-save');if(!save.disabled)save.textContent='Salvar';save.title=portfolio?'Já está na carteira':'Adicionar à carteira';group.append(save)}
+  else {const link=msOriginLink(r);if(link){const a=el('a','Edital','nx221-ficha');a.href=link;a.target='_blank';a.rel='noopener noreferrer';group.append(a)}}
+  group.append(nx221Btn('Mais',()=>nx221Details(r,make),'nx221-more'));actions.append(group);
+  tr.dataset.nx221State=e.blocked?'blocked':e.fit.strength;tr.append(fit,obj,amount,date,actions);tbody.append(tr)
+ }
+ table.append(tbody);wrap.append(table);root.classList.remove('nx21-list');root.replaceChildren(wrap);
+}
+let nx221OldResults=null;
+function nx221MissionLayout(){
+ const mission=$('nx22Mission'),list=$('nx22MissionRows'),notice=$('nx22Notice'),signals=$('nx22Signals'),docs=[...mission.children].find(x=>x.tagName==='BUTTON');
+ const header=mission.firstElementChild,go=header.querySelector('button');if(go)go.remove();
+ header.querySelector('h2').textContent='Oportunidades prioritárias';header.querySelector('small').textContent='Triagem por aderência, prazo e documentação';
+ const grid=el('div',undefined,'nx221-mission-grid'),primary=el('div',undefined,'nx221-mission-primary'),aside=el('aside',undefined,'nx221-mission-aside');
+ const h=el('div',undefined,'nx221-section-title');h.append(el('strong','Fila de garimpo'),nx221Btn('Abrir radar',()=>{nx21SetMode('unified');nxGo('radar')},'nx221-textbutton'));primary.append(h,list);
+ const docBlock=el('section',undefined,'nx221-railcard');docBlock.append(el('h3','Habilitação'),notice,docs);
+ const signalBlock=el('section',undefined,'nx221-railcard');signalBlock.append(signals);aside.append(docBlock,signalBlock);grid.append(primary,aside);mission.append(grid);
+ // The original executive modules remain available directly below the decision-first area.
+ const exec=$('execCenter');const k=$('execKpis');if(k)mission.after(k);
+}
+function nx221RenderMissionRows(root,ranked,ctx){const rows=ranked.slice(0,5);
+ if(rows.length){for(const r of rows){const e=nx22Evaluate(r,ctx),article=el('article',undefined,'nx221-mission-row'),info=el('div',undefined,'nx221-mission-info'),meta=el('div',undefined,'nx221-mission-meta'),valid=/^[A-Za-z0-9]{14}-1-\d+\/\d{4}$/.test(r.pncp_id||'');const b=el('button',String(r.objeto||'Objeto não informado'),'nx221-title-button');b.type='button';b.title=r.objeto||'';b.onclick=()=>valid?openExecDrawer(r):nx221Details(r,x=>nx19Card(x,'ms17Status'));info.append(b,el('small',(r.orgao||'Órgão não informado')+' · '+(r.uf||'UF a confirmar')));if(e.doc.expired.length||e.doc.unknown.length||e.fit.technical)info.append(el('small',e.fit.technical?'Conferir CAT / atestados e documentação':'Conferir documentação','nx221-gate'));meta.append(el('strong',nx221Money(r)),nx221Deadline(r,e));const action=nx221Btn(valid?'Ficha':'Detalhes',()=>valid?openExecDrawer(r):nx221Details(r,x=>nx19Card(x,'ms17Status')),'nx221-ficha');article.append(nx221Priority(r,e),info,meta,action);root.append(article)}}
+ const k=$('nx22MissionKpis');for(const [i,node] of [...k.children].entries()){node.dataset.tone=['neutral','positive','warning','neutral'][i];const label=node.firstElementChild;if(label){label.textContent=['No radar','Aderência direta','Documentos a revisar','Sinais de aprendizagem'][i]}}
+};
+const nx221OldSummary=nx22RenderSummary;
+nx22RenderSummary=function(original,ranked){
+ nx221OldSummary(original,ranked);const root=$('nx22RankSummary');if(!root)return;
+ const jump=$('nx221Jump');if(jump){jump.hidden=!ranked.length;jump.textContent='Ver '+ranked.length+' resultados ↓'}const detail=root.querySelector('small'),strong=root.querySelector('strong');if(strong)strong.textContent=ranked.length+' de '+original.length+' resultados';
+ if(detail){const text=detail.textContent;detail.textContent=nx22FeedbackState==='error'?'Feedback indisponível · consulte normalmente':'Prioridade comercial, não chance de vitória';detail.title=text}
+};
+function nx221Init(){
+ // Reuse the existing controls rather than creating a second set of filters or commands.
+ const dialog=el('dialog',undefined,'nx221-dialog');dialog.id='nx221Detail';const bar=el('div',undefined,'nx221-dialoghead'),h=el('h2','Detalhes e ferramentas'),close=nx221Btn('Fechar',()=>dialog.close());bar.append(h,close);const body=el('div',undefined,'nx221-dialogbody');body.id='nx221DetailBody';dialog.append(bar,body);document.body.append(dialog);
+ dialog.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;const action=b.textContent.trim();if(['Ficha','Documentação','PCA do órgão','Contratos do órgão','Analisar edital com IA','Simular preço e margem','Concorrentes e descontos oficiais'].includes(action))dialog.close()},true);
+ const oldReset=nx22Reset;nx22Reset=function(){oldReset();if(dialog.open)dialog.close();body.replaceChildren();if($('nx221Jump'))$('nx221Jump').hidden=true};
+ nx221OldResults=nx21Results;nx21Results=nx221Results;
+ nx221MissionLayout();
+ const view=$('nx21UnifiedKpis').parentElement,actionbar=el('section',undefined,'nx221-actionbar');actionbar.setAttribute('aria-label','Consultar oportunidades');
+ const source=$('ms17Source').closest('label'),search=$('ms17Query').closest('label'),controls=$('ms17Run').parentElement;
+ source.firstChild.textContent='Fonte';search.firstChild.textContent='Buscar nos resultados';$('ms17Query').placeholder='Objeto ou órgão…';
+ $('ms17Run').textContent='Consultar';$('ms17More').textContent='Próxima página';$('ms17Stop').textContent='Cancelar';
+ controls.classList.add('nx221-capture-actions');actionbar.append(source,search,controls);view.prepend(actionbar);
+ const fold=$('nx21Fold');fold.textContent='Filtros';fold.onclick=()=>{const closed=$('nx21Workspace').classList.toggle('nx21-closed');fold.textContent=closed?'Filtros':'Ocultar filtros';fold.setAttribute('aria-expanded',String(!closed))};
+ // Collapsing releases the screen for evidence and decision-making; all filters stay mounted.
+ $('nx21Workspace').classList.add('nx21-closed');fold.setAttribute('aria-expanded','false');
+ const status=$('ms17Status');status.classList.add('nx221-source-status');status.setAttribute('role','status');
+ const rank=$('nx22Sort');rank.closest('label').firstChild.textContent='Ordenar por';
+ const toolbar=$('nx21ViewTools');toolbar.setAttribute('aria-label','Formato de visualização');const reset=$('nx22RankSummary');reset.setAttribute('aria-live','polite');
+ const feedback=[...$('nx22RankSummary').parentElement.children].find(x=>x.tagName==='BUTTON');if(feedback){feedback.textContent='Sincronizar feedback';feedback.title='Atualizar avaliações da equipe'}
+ const group=$('nx21Toolbar').querySelector('.nx21-tabs');for(const b of group.querySelectorAll('button')){if(b.dataset.nx21Mode==='unified')b.textContent='Radar integrado';if(b.dataset.nx21Mode==='garimpo')b.textContent='Garimpo';if(b.dataset.nx21Mode==='profit')b.textContent='Rentabilidade'}
+ const header=$('execCenter').querySelector('.exec-hero');
+ const heroMore=header.querySelector('.nx213-more>div');if(heroMore){heroMore.prepend($('execRefresh'),$('execCopilot'));header.querySelector('.nx213-more>summary').textContent='Ferramentas'}
+ const rToolbar=$('nx21Toolbar'),owner=rToolbar.nextElementSibling;
+ const opts=el('details',undefined,'nx221-radar-options'),label=el('summary','Exibição e equipe'),optBody=el('div',undefined,'nx221-options-content');opts.append(label,optBody);rToolbar.append(opts);
+ optBody.append(toolbar);if(owner?.classList.contains('nx211-tools'))optBody.append(owner);
+ // Read the live form parameters so a collapsed rail cannot obscure the active scope.
+ const scope=nx221Btn('',()=>{if($('nx21Workspace').classList.contains('nx21-closed'))fold.click();$('uf').focus()},'nx221-scope');
+ function updateScope(){const uf=$('uf').value||'Brasil',days=$('days').value||'—',mod=$('mod');scope.textContent='Coleta: '+uf+' · '+days+' dias · '+(mod.selectedOptions?.[0]?.textContent||'Todas modalidades');scope.title='Editar parâmetros da consulta'}
+ for(const id of ['uf','days','mod'])$(id).addEventListener('change',updateScope);updateScope();const lower=el('div',undefined,'nx221-capture-footer'),jump=nx221Btn('Ver resultados ↓',()=> $('ms17Rows').scrollIntoView({block:'start',behavior:'auto'}),'nx221-jump');jump.id='nx221Jump';jump.hidden=true;lower.append(scope,jump);controls.after(lower);
+ const oldRender=ms17Render;ms17Render=function(){oldRender();if(!ms17RunState)$('nx221Jump').hidden=true};
+ const oldMode=nx21SetMode;nx21SetMode=function(mode){const prev=nx21Mode;oldMode(mode);if(prev!==mode&&mode==='pncp'&&$('nx21Workspace').classList.contains('nx21-closed'))fold.click();if(mode==='unified')updateScope()};
+ const eyebrow=header.querySelector('.eyebrow');if(eyebrow)eyebrow.textContent='PRIMAX LICITA 22.1';
+ document.documentElement.classList.add('nx221');
+}
+const nx221InitBase=nx22Init;
+nx22Init=function(){nx221InitBase();nx221Init()};
