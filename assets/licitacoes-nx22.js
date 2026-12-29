@@ -253,8 +253,163 @@ function nx221Init(){
  for(const id of ['uf','days','mod'])$(id).addEventListener('change',updateScope);updateScope();const lower=el('div',undefined,'nx221-capture-footer'),jump=nx221Btn('Ver resultados ↓',()=> $('ms17Rows').scrollIntoView({block:'start',behavior:'auto'}),'nx221-jump');jump.id='nx221Jump';jump.hidden=true;lower.append(scope,jump);controls.after(lower);
  const oldRender=ms17Render;ms17Render=function(){oldRender();if(!ms17RunState)$('nx221Jump').hidden=true};
  const oldMode=nx21SetMode;nx21SetMode=function(mode){const prev=nx21Mode;oldMode(mode);if(prev!==mode&&mode==='pncp'&&$('nx21Workspace').classList.contains('nx21-closed'))fold.click();if(mode==='unified')updateScope()};
- const eyebrow=header.querySelector('.eyebrow');if(eyebrow)eyebrow.textContent='PRIMAX LICITA 22.1';
+ const eyebrow=header.querySelector('.eyebrow');if(eyebrow)eyebrow.textContent='PRIMAX LICITA 22.2';
  document.documentElement.classList.add('nx221');
 }
 const nx221InitBase=nx22Init;
 nx22Init=function(){nx221InitBase();nx221Init()};
+
+/* NEXUS 22.2 — carteira em linguagem operacional. Existing authorization,
+   database operations and stage identifiers are deliberately retained. */
+const NX222_STAGES={
+ 'Triagem':['Triagem','#7796b9','Decidir se vale investigar'],
+ 'Em análise':['Análise','#4299e0','Conferir edital e requisitos'],
+ 'Preparar proposta':['Preparar proposta','#aa93f5','Custos, margem e documentos'],
+ 'Proposta enviada':['Proposta enviada','#e4a85b','Acompanhar disputa e resultado'],
+ 'Conquistada':['Conquistadas','#39b894','Conferir formalização do contrato'],
+ 'Perdida':['Perdidas','#d98585','Revisar resultado e aprendizado'],
+ 'Descartada':['Descartadas','#8998ac','Histórico preservado'],
+ 'Não informada':['Sem etapa','#8998ac','Classificar a oportunidade']
+};
+let nx222MobileStage='',nx222DetailRef='',nx222StatusObserver=null;
+function nx222Stage(stage){return NX222_STAGES[stage]||NX222_STAGES['Não informada']}
+function nx222Button(label,action,cls){const b=el('button',label,cls);b.type='button';b.onclick=action;return b}
+function nx222Date(r){
+ const state=calStatus(r),t=sourceDate(r.prazo),left=Number.isFinite(t)?t-Date.now():null;
+ const text=state==='open'?(left===null?'Prazo a confirmar':left<=0?'Conferir prazo':left<=86400000?'Encerra em até 24h':'Encerra em '+Math.ceil(left/86400000)+' dias'):{future:'Abertura futura',ended:'Prazo encerrado',cancelled:'Cancelada',suspended:'Suspensa',result:'Resultado publicado',review:'A confirmar'}[state]||'A confirmar';
+ const root=el('div',undefined,'nx222-date'),status=el('strong',text,'nx222-date-status');status.dataset.tone=state==='open'?(left!==null&&left<=72*3600000?'urgent':'open'):['ended','cancelled','suspended','result'].includes(state)?'closed':'neutral';root.append(status,el('small',labelDate(r.prazo)));return root;
+}
+function nx222Owner(r){
+ const b=el('button',undefined,'nx222-owner');b.type='button';b.title='Gerenciar responsável';b.setAttribute('aria-label','Gerenciar responsável: '+(r.responsavel_id?licitaResponsibleName(r.responsavel_id):'Sem responsável'));b.dataset.missing=String(!r.responsavel_id);b.append(uxAvatar(r.responsavel_id));b.onclick=()=>nx222OpenDetail(r,'owner');return b;
+}
+function nx222OpenDetail(r,mode='full'){
+ const x=saved.find(n=>n.pncp_id===r.pncp_id)||r,dialog=$('nx222Detail'),body=$('nx222DetailBody');nx222DetailRef=x.pncp_id||'';
+ $('nx222DetailTitle').textContent=mode==='owner'?'Responsável':'Detalhes da oportunidade';$('nx222DetailMsg').textContent='';body.replaceChildren();
+ if(mode==='owner'){body.append(el('h3',x.objeto||'Objeto não informado'),el('small',x.orgao||'Órgão não informado'),licitaAssignment(x),nx211Ownership(x))}
+ else {const content=card(x,true);const extras=content.querySelectorAll('details.nx211-saved-extra');if(extras.length)extras[extras.length-1].open=true;body.append(content)}
+ if(!dialog.open)dialog.showModal();
+}
+function nx222Next(r){
+ if(!savedViewMatch(r,'active'))return null;
+ const rec=nx212Recommend(r);let label={
+ 'Definir responsável':'Definir responsável',
+ 'Conferir situação oficial / resultados':'Conferir resultado',
+ 'Confirmar situação e prazo na fonte':'Confirmar prazo e situação',
+ 'Revisar restrições por item':'Revisar restrições',
+ 'Conferir itens e condições de participação':'Conferir itens do edital',
+ 'Consultar decisões e evidências':'Consultar decisões',
+ 'NO-GO registrado por item; revisar escopo antes de avançar':'Revisar decisão NO-GO',
+ 'Revisar pendências e habilitação':'Revisar habilitação',
+ 'Acompanhar protocolo e resultado':'Acompanhar resultado',
+ 'Revisar item e preparar versão da proposta':'Preparar proposta',
+ 'Revisar edital, custos e viabilidade':'Analisar edital e custos'
+ }[rec.label]||rec.label;
+ const b=nx222Button(label,()=>rec.action==='owner'?nx222OpenDetail(r,'owner'):nx212Go(rec.action,r),'nx222-next');
+ b.title='Próxima ação sugerida: '+rec.label;b.setAttribute('aria-label','Próxima ação: '+label);return b
+}
+function nx222MoveControl(r){
+ const select=el('select',undefined,'nx222-move');select.setAttribute('aria-label','Mover oportunidade para outra etapa');
+ const current=el('option','Mover etapa…');current.value='';select.append(current);for(const st of statuses.filter(x=>x!==r.status)){const o=el('option',st);o.value=st;select.append(o)}
+ select.disabled=pkPending.has(r.pncp_id)||!r.pncp_id;select.onchange=()=>{const next=select.value;select.value='';if(next)pkMove(r.pncp_id,next)};return select;
+}
+function nx222Title(r){
+ const b=nx222Button(r.objeto||'Objeto não informado',()=>openExecDrawer(r),'nx222-object');b.title=r.objeto||r.pncp_id;return b
+}
+function nx222Card(r){
+ const b=el('article',undefined,'pk-card nx222-card'),busy=pkPending.has(r.pncp_id);
+ const stage=pkStage(r),top=el('div',undefined,'nx222-cardtop'),date=nx222Date(r);
+ top.append(el('span',r.uf||'UF —','nx222-uf'),date);
+ const org=el('small',[r.orgao||'Órgão não informado',r.municipio].filter(Boolean).join(' · '),'nx222-org');org.title=org.textContent;
+ b.append(top,nx222Title(r),org);
+ const value=el('div',undefined,'nx222-value');value.append(el('small','Valor estimado'),el('strong',nx221Money(r)));b.append(value);
+ const owner=nx222Owner(r);b.append(owner);
+ if(execReady){const task=nx16NextAction(r);if(task!=='Sem tarefa registrada'&&task!=='Tarefas não carregadas'){const t=el('small','Tarefa: '+task,'nx222-task');t.title=task;b.append(t)}}
+ const next=nx222Next(r);if(next)b.append(next);
+ const controls=el('div',undefined,'nx222-card-actions');controls.append(nx222MoveControl(r),nx222Button('Ficha',()=>openExecDrawer(r),'nx222-ficha'),nx222Button('Mais',()=>nx222OpenDetail(r),'nx222-more'));b.append(controls);
+ if(r.notas){const n=el('small',r.notas,'nx222-note');n.title=r.notas;b.append(n)}
+ if(busy)b.classList.add('pk-pending');b.draggable=!!r.pncp_id&&!busy;b.dataset.stage=stage;b.dataset.urgent=String(nx212Urgent(r));
+ b.ondragstart=e=>{if(!b.draggable||e.target.closest('button,select,input,textarea,summary,a')){e.preventDefault();return}pkDrag={id:r.pncp_id,stage};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',r.pncp_id)};b.ondragend=pkClearDrag;return b
+}
+function nx222Lane(stage,rows){
+ const lane=el('section',undefined,'pk-lane nx222-lane'),head=el('div',undefined,'pk-head nx222-lanehead'),h=el('div',undefined,'nx222-lanename'),v=biValue(rows),[name,color,purpose]=nx222Stage(stage);
+ lane.style.setProperty('--pk-accent',color);lane.dataset.stage=stage;lane.setAttribute('aria-label',stage);
+ h.append(el('strong',name),el('span',String(rows.length),'nx222-count'));const value=el('small',v.known?money(v.sum)+' estimados':'Sem valor informado','nx222-lanevalue');value.title=v.known?money(v.sum)+' · soma dos valores informados, não receita':'Nenhum valor informado';
+ head.append(h,el('small',purpose,'nx222-purpose'),value);lane.append(head);
+ if(statuses.includes(stage)){lane.ondragover=e=>{if(pkDrag&&pkDrag.stage!==stage&&!pkPending.has(pkDrag.id)){e.preventDefault();e.dataTransfer.dropEffect='move';lane.classList.add('pk-drop')}};lane.ondragleave=e=>{if(!lane.contains(e.relatedTarget))lane.classList.remove('pk-drop')};lane.ondrop=e=>{e.preventDefault();const id=pkDrag?.id;pkClearDrag();if(id)pkMove(id,stage)}}
+ for(const r of rows)lane.append(nx222Card(r));if(!rows.length)lane.append(el('div','Nenhuma oportunidade nesta etapa','pk-empty nx222-empty'));return lane
+}
+function nx222SelectMobile(stage){
+ nx222MobileStage=stage;for(const lane of $('savedKanban').querySelectorAll('.nx222-lane'))lane.dataset.mobileActive=String(lane.dataset.stage===stage);for(const b of $('nx222StageNav').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.stage===stage));
+}
+function nx222StageNav(groups){
+ const root=$('nx222StageNav');root.replaceChildren();
+ if(!groups.some(x=>x.stage===nx222MobileStage))nx222MobileStage=(groups.find(x=>x.rows.length)||groups[0])?.stage||'';
+ for(const {stage,rows} of groups){const b=nx222Button('',()=>{nx222SelectMobile(stage);const lane=[...$('savedKanban').querySelectorAll('.nx222-lane')].find(n=>n.dataset.stage===stage);if(lane)lane.scrollIntoView({block:'nearest',behavior:'auto'})},'nx222-stage-tab');b.dataset.stage=stage;b.style.setProperty('--pk-accent',nx222Stage(stage)[1]);b.append(el('span',nx222Stage(stage)[0]),el('strong',String(rows.length)));root.append(b)}
+ nx222SelectMobile(nx222MobileStage);root.hidden=pkMode!=='kanban'||!groups.length
+}
+function nx222List(list){
+ const table=el('table',undefined,'nx222-table'),head=el('thead'),h=el('tr'),body=el('tbody');
+ for(const name of ['Oportunidade','Etapa','Prazo','Valor estimado','Responsável','Ações']){const th=el('th',name);th.scope='col';h.append(th)}head.append(h);table.append(head);
+ for(const r of list){
+  const tr=el('tr'),obj=el('td',undefined,'nx222-list-obj'),stage=el('td',undefined,'nx222-list-stage'),date=el('td',undefined,'nx222-list-date'),value=el('td',undefined,'nx222-list-value'),owner=el('td',undefined,'nx222-list-owner'),actions=el('td',undefined,'nx222-list-actions'),[name,color]=nx222Stage(pkStage(r));
+  obj.append(nx222Title(r),el('small',[r.orgao,r.municipio,r.uf].filter(Boolean).join(' · '),'nx222-org'));const next=nx222Next(r);if(next){next.classList.add('nx222-list-next');obj.append(next)}
+  const tag=el('span',name,'nx222-stage-tag');tag.style.setProperty('--pk-accent',color);stage.append(tag);date.append(nx222Date(r));value.append(el('strong',nx221Money(r)));owner.append(nx222Owner(r));
+  const tools=el('div',undefined,'nx222-list-tools');tools.append(nx222MoveControl(r),nx222Button('Ficha',()=>openExecDrawer(r),'nx222-ficha'),nx222Button('Mais',()=>nx222OpenDetail(r),'nx222-more'));actions.append(tools);tr.append(obj,stage,date,value,owner,actions);body.append(tr)
+ }
+ table.append(body);const wrap=el('div',undefined,'nx222-tablewrap');wrap.append(table);return wrap;
+}
+function nx222Render(list){
+ pkControls();pkClearDrag();const root=$('savedKanban'),legacy=$('saved'),left=root.scrollLeft;const scroll=$('nx222ColumnScroll');if(scroll)scroll.hidden=true;root.replaceChildren();legacy.replaceChildren();$('nx222StageNav').hidden=pkMode!=='kanban';
+ if(pkMode==='list'){if(list.length)legacy.append(nx222List(list));else legacy.append(el('p','Nenhuma oportunidade corresponde aos filtros.','nx222-empty'));return}
+ const groups=pkGroup(list,savedView,$('biStage').value);root.style.setProperty('--nx222-lanes',String(Math.max(1,groups.length)));
+ for(const {stage,rows} of groups)root.append(nx222Lane(stage,rows));if(!groups.length)root.append(el('p','Nenhuma etapa corresponde aos filtros.','nx222-empty'));root.scrollLeft=left;nx222StageNav(groups);if(scroll)requestAnimationFrame(()=>{scroll.hidden=root.hidden||root.scrollWidth<=root.clientWidth+3})
+}
+function nx222Summary(list){
+ const root=$('uxPortfolioKpis'),v=biValue(list),urgent=list.filter(x=>biDue(x,'48')).length,unassigned=list.filter(r=>!r.responsavel_id).length;
+ root.replaceChildren();for(const [label,value,tone,filter] of [['Encerram até 48h',urgent,'warning','deadline'],['Sem responsável',unassigned,'warning','owner'],['Valor estimado dos editais',v.known?money(v.sum):'—','neutral',null]]){
+  const action=filter?()=>biFilter(filter==='deadline'?'biDeadline':'savedResponsible',filter==='deadline'?'48':'unassigned'):null,b=action?nx222Button('',action,'nx222-kpi'):el('div',undefined,'nx222-kpi');b.dataset.tone=tone;
+  if(filter)b.setAttribute('aria-pressed',String(filter==='deadline'?$('biDeadline').value==='48':$('savedResponsible').value==='unassigned'));
+  b.append(el('small',label),el('strong',String(value)));if(label==='Valor estimado dos editais')b.title='Soma dos '+v.known+' editais com valor informado; não é receita contratada.';root.append(b);
+ }
+}
+function nx222Init(){
+ // Keep controls and legacy actions mounted: new layout, no schema change.
+ const panel=$('portfolio'),content=$('qiPNCP'),hero=panel.firstElementChild,oldIntro=hero.nextElementSibling,view=content.querySelector('.saved-view-panel'),toolbar=content.querySelector('.pk-toolbar'),advanced=$('uxPortfolioFilters'),metrics=$('uxPortfolioKpis'),assignment=content.querySelector('.ux-assignment'),statusRow=$('savedFilteredCount').parentElement,legal=content.querySelector(':scope > small'),tabs=view.querySelector('.saved-view-tabs');
+ panel.classList.add('nx222-portfolio');content.classList.add('nx222-content');metrics.classList.add('nx222-kpis');
+ hero.classList.add('nx222-heading');hero.querySelector('h2').textContent='Carteira de licitações';$('reload').textContent='Atualizar';$('qiOpen').textContent='Importar imagem';
+ const heroMore=el('details',undefined,'nx222-tools'),heroBody=el('div',undefined,'nx222-tools-body');heroMore.append(el('summary','Ferramentas'),heroBody);heroBody.append($('qiOpen'),$('finFromPortfolio'));hero.append(heroMore);
+ // Primary tabs become a compact status selector rather than large duplicated KPI cards.
+ view.classList.remove('panel','stack');view.classList.add('nx222-view');const desc=view.firstElementChild,viewNote=$('savedViewNote'),pkHelp=$('pkHelp');view.replaceChildren(tabs);
+ for(const [id,text] of [['savedActiveView','Em andamento'],['savedFinishedView','Finalizadas'],['savedDiscardedView','Descartadas'],['savedTotalView','Todas']])$(id).querySelector('span').textContent=text;
+ const controls=el('div',undefined,'nx222-toolbar'),searchRow=el('div',undefined,'nx222-searchrow'),search=$('pkSearch').closest('label'),sort=$('pkSort').closest('label'),switcher=toolbar.querySelector('.pk-switch'),quick=toolbar.querySelector('.row.ux-quick'),mode=el('div',undefined,'nx222-mode');
+ $('pkSearch').placeholder='Buscar por objeto, órgão ou município';search.firstChild.textContent='Buscar';sort.firstChild.textContent='Ordenar';$('pkKanban').textContent='Quadro';$('pkList').textContent='Lista';
+ mode.append($('pkKanban'),$('pkList'));mode.setAttribute('role','group');mode.setAttribute('aria-label','Formato da carteira');
+ const opts=el('details',undefined,'nx222-options'),optBody=el('div',undefined,'nx222-options-body');opts.append(el('summary','Exibição'),optBody);optBody.append($('uxFocus'),$('uxDensity'));
+ searchRow.append(search,sort,mode,opts);
+ const quickRow=el('div',undefined,'nx222-quick'),filterButton=nx222Button('Filtros',()=>{advanced.open=!advanced.open;filterButton.setAttribute('aria-expanded',String(advanced.open));if(advanced.open)$('savedAuthor').focus()},'nx222-filter');filterButton.id='nx222FilterButton';filterButton.setAttribute('aria-controls','uxPortfolioFilters');filterButton.setAttribute('aria-expanded',String(advanced.open));advanced.addEventListener('toggle',()=>filterButton.setAttribute('aria-expanded',String(advanced.open)));
+ $('uxMine').textContent='Minhas';$('uxUrgent').textContent='Até 48h';$('uxClear').textContent='Limpar';const unassigned=nx222Button('Sem responsável',()=>biFilter('savedResponsible','unassigned'),'nx222-unassigned');unassigned.id='nx222Unassigned';unassigned.setAttribute('aria-pressed','false');
+ const count=$('uxFilterCount');filterButton.append(count);quickRow.append($('uxMine'),$('uxUrgent'),unassigned,filterButton,$('uxClear'));const scroll=el('div',undefined,'nx222-scroll');scroll.id='nx222ColumnScroll';scroll.hidden=true;scroll.append($('uxLeft'),$('uxRight'));quickRow.append(el('div',undefined,'spacer'),scroll);
+ const footer=el('div',undefined,'nx222-boardstatus');footer.append($('savedFilteredCount'),el('small','Etapa interna, não resultado oficial'));const jump=nx222Button('Resultados ↓',()=> (pkMode==='kanban'?$('savedKanban'):$('saved')).scrollIntoView({block:'start',behavior:'auto'}),'nx222-jump');searchRow.append(jump);
+ controls.append(searchRow,quickRow);toolbar.replaceWith(controls);
+ advanced.querySelector('summary').textContent='Filtros avançados';advanced.open=false;controls.after(advanced);
+ // The search, mode and filters stay visible. Secondary sort and team shortcuts
+ // collapse on phones so the task board is reachable without several screens of controls.
+ const secondary=el('details',undefined,'nx222-secondary'),secondaryBody=el('div',undefined,'nx222-secondary-body');secondary.append(el('summary','Mais opções'),secondaryBody);secondaryBody.append(sort,quickRow,opts);
+ searchRow.append(filterButton);controls.append(secondary);
+ const mq=matchMedia('(max-width:760px)');const syncSecondary=()=>{secondary.open=!mq.matches};syncSecondary();if(mq.addEventListener)mq.addEventListener('change',syncSecondary);else if(mq.addListener)mq.addListener(syncSecondary);window.addEventListener('resize',()=>{const board=$('savedKanban');scroll.hidden=board.hidden||board.scrollWidth<=board.clientWidth+3});
+ const nav=el('div',undefined,'nx222-stage-nav');nav.id='nx222StageNav';nav.setAttribute('role','group');nav.setAttribute('aria-label','Escolher etapa da carteira');
+ // All explanatory and reporting material stays available below the working area.
+ const help=el('details',undefined,'nx222-help'),helpBody=el('div',undefined,'nx222-help-body');help.append(el('summary','Como funciona a carteira'),helpBody);helpBody.append(desc,viewNote,pkHelp,oldIntro,legal,statusRow);statusRow.removeAttribute('class');
+ const board=$('savedKanban'),list=$('saved');board.classList.add('nx222-board');list.classList.add('nx222-list');
+ content.prepend(view,metrics,controls,advanced,footer,$('savemsg'),nav,board,list);content.append(assignment,$('uxPortfolioBI'),help);
+ // A single details modal exposes the complete legacy card, notes and audit actions.
+ const dialog=el('dialog',undefined,'nx222-dialog');dialog.id='nx222Detail';const dh=el('div',undefined,'nx222-dialog-head'),title=el('h2','Detalhes');title.id='nx222DetailTitle';dh.append(title,nx222Button('Fechar',()=>dialog.close()));const msg=el('p',undefined,'status');msg.id='nx222DetailMsg';msg.setAttribute('role','status');const body=el('div',undefined,'nx222-dialog-body');body.id='nx222DetailBody';dialog.append(dh,msg,body);document.body.append(dialog);
+ dialog.addEventListener('close',()=>{nx222DetailRef='';body.replaceChildren();msg.textContent=''});
+ dialog.addEventListener('click',event=>{const b=event.target.closest('button');if(b&&['Abrir ficha','Analisar edital com IA','Simular preço e margem','Consultar itens e resultados','Continuar'].includes(b.textContent.trim()))dialog.close()},true);
+ nx222StatusObserver=new MutationObserver(()=>{if(dialog.open)msg.textContent=$('savemsg').textContent});nx222StatusObserver.observe($('savemsg'),{childList:true,characterData:true,subtree:true});
+ const oldReset=pkReset;pkReset=function(){oldReset();nx222MobileStage='';nx222DetailRef='';if(dialog.open)dialog.close();body.replaceChildren();msg.textContent='';nav.replaceChildren();nav.hidden=true};
+ const oldSummary=uxPortfolioSummary;uxPortfolioSummary=function(list){oldSummary(list);nx222Summary(list);unassigned.setAttribute('aria-pressed',String($('savedResponsible').value==='unassigned'))};
+ pkCard=nx222Card;pkRender=nx222Render;document.documentElement.classList.add('nx222');
+}
+const nx222BaseInit=nx22Init;
+nx22Init=function(){nx222BaseInit();nx222Init()};
