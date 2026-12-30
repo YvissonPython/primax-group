@@ -173,3 +173,7 @@
 @media(max-width:650px){
  #budgetCenter .bud-matrix-item .bud-photo{max-width:112px}
 }
+
+/* Compare in place: a winner only exists when at least two prices are eligible. */
+#budgetCenter .bud-matrix tbody td.bud-matrix-winner{background:color-mix(in srgb,#159a78 9%,var(--bud-surface));box-shadow:inset 3px 0 #159a78}
+#budgetCenter .bud-matrix tbody td.bud-matrix-winner .bud-matrix-value>strong{color:var(--bud-ink)}
