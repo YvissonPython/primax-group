@@ -201,3 +201,16 @@
 #budgetDialog .bud-history-row>.bud-muted{grid-column:1/-1}
 #budgetCenter .bud-table td:last-child button{display:block;margin-bottom:5px}
 @media(max-width:600px){#budgetDialog .bud-profile-fields,#budgetDialog .bud-sim-summary{grid-template-columns:1fr}#budgetDialog .bud-history-row{grid-template-columns:1fr 1fr}#budgetDialog .bud-history-row>small{grid-column:1/-1}}
+/* Inline quick quote entry: no navigation or full form required. */
+#budgetCenter .bud-quick-open{display:block;margin-top:7px;font-size:11px;font-weight:700;padding:5px 8px;color:var(--bud-blue);background:var(--bud-surface);border:1px solid var(--bud-line);border-radius:6px;box-shadow:none}
+#budgetCenter .bud-quick-form{display:grid;gap:7px;width:100%;max-width:400px;min-width:0;padding:1px 0}
+#budgetCenter .bud-quick-form .bud-field{font-size:11px;gap:3px}
+#budgetCenter .bud-quick-form .bud-field input,#budgetCenter .bud-quick-form .bud-field select{padding:7px 6px;font-size:12px;min-width:0;width:100%;box-sizing:border-box}
+#budgetCenter .bud-quick-form .bud-row{justify-content:flex-start;gap:5px}
+#budgetCenter .bud-quick-form button{font-size:11px;padding:6px 7px}
+#budgetCenter .bud-quick-details{font-size:11px}
+#budgetCenter .bud-quick-details summary{cursor:pointer;color:var(--bud-blue)}
+#budgetCenter .bud-quick-details[open] .bud-field{margin-top:5px}
+#budgetCenter .bud-quick-calc{border:1px solid var(--bud-line);background:var(--bud-subtle);border-radius:6px;padding:6px}
+#budgetCenter .bud-quick-calc strong{color:var(--bud-blue);font-size:13px}
+#budgetCenter .bud-quick-form .bud-status{font-size:11px;overflow-wrap:anywhere}
