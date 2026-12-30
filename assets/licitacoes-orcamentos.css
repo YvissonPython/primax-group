@@ -132,3 +132,35 @@
  #budgetCenter .bud-equip-cost>strong{font-size:19px}
  #budgetCenter .bud-table{min-width:0}
 }
+/* Full-project supplier matrix. Expired offers stay visible but never rank as current. */
+#budgetCenter{--bud-expired:#ffb0ac;--bud-expired-bg:#4a242c;--bud-expired-bar:#e98782}
+:root[data-theme=light] #budgetCenter{--bud-expired:#9f3033;--bud-expired-bg:#fce5e5;--bud-expired-bar:#b94b51}
+#budgetCenter .bud-tag.expired{background:var(--bud-expired-bg);color:var(--bud-expired)}
+#budgetCenter .bud-track .bud-expired{background:var(--bud-expired-bar)}
+#budgetCenter .bud-matrix-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--bud-line);border-radius:9px;overscroll-behavior-x:contain}
+#budgetCenter .bud-matrix{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:12px;background:var(--bud-surface)}
+#budgetCenter .bud-matrix th,#budgetCenter .bud-matrix td{min-width:160px;max-width:320px;padding:9px 11px;vertical-align:top;border-right:1px solid var(--bud-line);border-bottom:1px solid var(--bud-line);line-height:1.35}
+#budgetCenter .bud-matrix th:last-child,#budgetCenter .bud-matrix td:last-child{border-right:0}
+#budgetCenter .bud-matrix thead th,#budgetCenter .bud-matrix tfoot th,#budgetCenter .bud-matrix tfoot td{background:var(--bud-subtle)}
+#budgetCenter .bud-matrix thead th:first-child,#budgetCenter .bud-matrix tbody th,#budgetCenter .bud-matrix tfoot th{position:sticky;left:0;min-width:215px;width:215px;z-index:1;background:var(--bud-subtle)}
+#budgetCenter .bud-matrix tbody tr.selected th{box-shadow:inset 3px 0 var(--bud-accent)}
+#budgetCenter .bud-matrix tbody tr.selected td{background:color-mix(in srgb,var(--bud-accent) 4%,var(--bud-surface))}
+#budgetCenter .bud-matrix th strong,#budgetCenter .bud-matrix td strong,#budgetCenter .bud-matrix th small,#budgetCenter .bud-matrix td small{display:block;overflow-wrap:anywhere}
+#budgetCenter .bud-matrix td strong{font-variant-numeric:tabular-nums;font-size:15px;color:var(--bud-ink)}
+#budgetCenter .bud-matrix td small,#budgetCenter .bud-matrix th small{font-size:11px;color:var(--bud-muted);margin-top:3px;font-weight:400}
+#budgetCenter .bud-matrix td .bud-tag{margin-top:4px;width:fit-content}
+#budgetCenter .bud-matrix-value,#budgetCenter .bud-matrix-item{display:grid;gap:2px;justify-items:start;align-items:start;text-align:left;width:100%;padding:0!important;min-width:0;border:0!important;background:transparent!important;color:var(--bud-ink)!important;box-shadow:none!important;white-space:normal!important}
+#budgetCenter .bud-matrix-value:hover strong,#budgetCenter .bud-matrix-item:hover strong{color:var(--bud-blue)}
+#budgetCenter .bud-matrix-value>strong{font-size:16px;color:var(--bud-blue)}
+#budgetCenter .bud-matrix-empty{font-size:11px;color:var(--bud-muted)}
+#budgetCenter .bud-matrix tfoot td,#budgetCenter .bud-matrix tfoot th{font-size:12px;border-bottom:0}
+#budgetCenter .bud-matrix tfoot td strong{font-size:16px}
+#budgetCenter #budMatrix{padding:14px}
+#budgetCenter #budMatrix .bud-card-head{margin-bottom:10px}
+#budgetCenter .bud-equip-cost .bud-tag{width:fit-content}
+@media(max-width:650px){
+ #budgetCenter #budMatrix{padding:10px}
+ #budgetCenter .bud-matrix th,#budgetCenter .bud-matrix td{min-width:150px;padding:8px}
+ #budgetCenter .bud-matrix thead th:first-child,#budgetCenter .bud-matrix tbody th,#budgetCenter .bud-matrix tfoot th{min-width:145px;width:145px;max-width:145px}
+ #budgetCenter .bud-matrix-value>strong{font-size:14px}
+}
