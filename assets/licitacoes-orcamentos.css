@@ -164,3 +164,12 @@
  #budgetCenter .bud-matrix thead th:first-child,#budgetCenter .bud-matrix tbody th,#budgetCenter .bud-matrix tfoot th{min-width:145px;width:145px;max-width:145px}
  #budgetCenter .bud-matrix-value>strong{font-size:14px}
 }
+
+/* Equipment thumbnails in the sticky comparison column use the same reference assets as the item cards. */
+#budgetCenter .bud-matrix-item .bud-photo{width:100%;max-width:150px;aspect-ratio:16/9;border:1px solid var(--bud-line);border-radius:6px;margin:0 0 4px}
+#budgetCenter .bud-matrix-item .bud-photo-label{font-size:8px!important;left:3px;bottom:3px;padding:2px 4px;border-radius:3px;max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis}
+#budgetCenter .bud-matrix-item .bud-photo-placeholder{font-size:10px;padding:5px}
+#budgetCenter .bud-matrix-item:focus-visible{outline:2px solid var(--bud-accent);outline-offset:3px;border-radius:4px}
+@media(max-width:650px){
+ #budgetCenter .bud-matrix-item .bud-photo{max-width:112px}
+}
