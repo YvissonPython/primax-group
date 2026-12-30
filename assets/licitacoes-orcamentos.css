@@ -177,3 +177,27 @@
 /* Compare in place: a winner only exists when at least two prices are eligible. */
 #budgetCenter .bud-matrix tbody td.bud-matrix-winner{background:color-mix(in srgb,#159a78 9%,var(--bud-surface));box-shadow:inset 3px 0 #159a78}
 #budgetCenter .bud-matrix tbody td.bud-matrix-winner .bud-matrix-value>strong{color:var(--bud-ink)}
+/* Procurement intelligence: comparisons, contact profiles and private evidence. */
+#budgetCenter .bud-matrix td.bud-heat-mid{background:color-mix(in srgb,#d6a329 13%,var(--bud-surface))}
+#budgetCenter .bud-matrix td.bud-heat-high{background:color-mix(in srgb,#e27d42 17%,var(--bud-surface))}
+.bud-contact-links{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+#budgetCenter .bud-contact-link,#budgetDialog .bud-contact-link{display:inline-flex;align-items:center;border:1px solid var(--bud-line);border-radius:6px;padding:4px 7px;color:var(--bud-blue);font-weight:650;font-size:11px;text-decoration:none;line-height:1.3}
+#budgetCenter .bud-profile-open{font-size:11px;padding:4px 6px;margin-top:5px}
+#budgetDialog.bud-wide-dialog{width:min(850px,calc(100vw - 24px))}
+#budgetDialog .bud-profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#budgetDialog .bud-profile-fields .bud-field:has(textarea){grid-column:1/-1}
+#budgetDialog .bud-supplier-grid{display:grid;gap:10px;margin-top:12px}
+#budgetDialog .bud-supplier-profile{border:1px solid var(--bud-line);border-radius:10px;padding:12px;display:grid;gap:7px;margin:7px 0;background:var(--bud-subtle)}
+#budgetDialog .bud-supplier-profile>span{overflow-wrap:anywhere}
+#budgetDialog .bud-supplier-profile details,#budgetDialog .bud-import-profile{border-top:1px solid var(--bud-line);padding-top:6px;font-size:12px}
+#budgetDialog summary{cursor:pointer;font-weight:650}
+#budgetDialog .bud-doc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px;border-bottom:1px solid var(--bud-line);font-size:12px;overflow-wrap:anywhere}
+#budgetDialog .bud-sim-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#budgetDialog .bud-sim-summary .bud-muted{grid-column:1/-1}
+#budgetDialog .bud-sim-summary .bud-metric{background:var(--bud-subtle);border-color:var(--bud-line);padding:10px}
+#budgetDialog .bud-sim-summary .bud-metric strong{font-size:19px}
+#budgetDialog .bud-history-list{display:grid;gap:8px;margin-top:10px}
+#budgetDialog .bud-history-row{display:grid;grid-template-columns:1fr 1fr auto;gap:5px;align-items:center;padding:10px;border:1px solid var(--bud-line);border-radius:8px}
+#budgetDialog .bud-history-row>.bud-muted{grid-column:1/-1}
+#budgetCenter .bud-table td:last-child button{display:block;margin-bottom:5px}
+@media(max-width:600px){#budgetDialog .bud-profile-fields,#budgetDialog .bud-sim-summary{grid-template-columns:1fr}#budgetDialog .bud-history-row{grid-template-columns:1fr 1fr}#budgetDialog .bud-history-row>small{grid-column:1/-1}}
