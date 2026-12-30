@@ -39,3 +39,96 @@
  #budgetCenter .bud-table td small{max-width:none}
  #budgetCenter .bud-table td:last-child button{width:100%}
 }
+/* Scoped light/dark procurement cockpit */
+#budgetCenter,#budgetDialog{--bud-ink:#e6edf7;--bud-muted:#a7b8cc;--bud-line:#31455d;--bud-surface:#122033;--bud-subtle:#192b40;--bud-blue:#79bbff;--bud-accent:#42d5cc;--bud-green:#63dec0;--bud-green-bg:#133d37;--bud-amber:#ffd089;--bud-amber-bg:#48361f;--bud-info-bg:#173e62;color:var(--bud-ink)}
+:root[data-theme=light] #budgetCenter,:root[data-theme=light] #budgetDialog{--bud-ink:#15283c;--bud-muted:#506378;--bud-line:#d6dfe9;--bud-surface:#fff;--bud-subtle:#edf3fa;--bud-blue:#175eae;--bud-accent:#087a83;--bud-green:#12674f;--bud-green-bg:#def4e9;--bud-amber:#80510a;--bud-amber-bg:#fff0d3;--bud-info-bg:#e0edff}
+#budgetCenter{gap:13px}
+#budgetCenter .bud-hero{padding:15px 18px;border-radius:12px;gap:10px;background:linear-gradient(115deg,var(--bud-surface),var(--bud-subtle))}
+#budgetCenter .bud-hero h1{color:var(--bud-ink);font-size:clamp(22px,2.3vw,30px);margin:2px 0}
+#budgetCenter .bud-kicker{color:var(--bud-accent)}
+#budgetCenter .bud-muted,#budgetCenter .bud-field>span,#budgetDialog .bud-muted,#budgetDialog .bud-field>span,#budgetCenter .bud-status,#budgetDialog .bud-status{color:var(--bud-muted)!important}
+#budgetCenter .bud-card,#budgetCenter .bud-metric,#budgetDialog.bud-dialog{background:var(--bud-surface);color:var(--bud-ink);border-color:var(--bud-line)}
+#budgetCenter h2,#budgetCenter strong,#budgetCenter th,#budgetCenter td,#budgetDialog h2,#budgetDialog legend{color:var(--bud-ink)}
+#budgetCenter small,#budgetCenter .bud-equip-location,#budgetCenter .bud-equip-meta,#budgetCenter .bud-equip-spec,#budgetCenter .bud-metric>span{color:var(--bud-muted)}
+#budgetCenter .bud-metrics{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr))}
+#budgetCenter .bud-metric{padding:13px 15px;gap:6px}
+#budgetCenter .bud-metric>strong{font-size:clamp(20px,2.1vw,29px);font-weight:800}
+#budgetCenter .bud-metric-feature{background:linear-gradient(135deg,var(--bud-info-bg),var(--bud-surface));border-color:var(--bud-blue)}
+#budgetCenter .bud-metric-feature>strong{color:var(--bud-blue)}
+#budgetCenter .bud-segmented{display:flex;align-items:center;padding:3px;border:1px solid var(--bud-line);background:var(--bud-subtle);border-radius:9px;gap:3px}
+#budgetCenter .bud-segmented button{border:0!important;background:transparent!important;color:var(--bud-muted)!important;padding:7px 10px;font-size:12px;box-shadow:none}
+#budgetCenter .bud-segmented button[aria-pressed=true]{background:var(--bud-blue)!important;color:#071322!important;font-weight:800}
+:root[data-theme=light] #budgetCenter .bud-segmented button[aria-pressed=true]{color:#fff!important}
+#budgetCenter .bud-work{padding:15px}
+#budgetCenter .bud-work-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#budgetCenter .bud-work-head h2{margin:0;font-size:17px}
+#budgetCenter .bud-work-head .bud-row{justify-content:flex-end;align-items:end}
+#budgetCenter .bud-work-head .bud-field{margin:0;min-width:155px}
+#budgetCenter .bud-notes{border-top:1px solid var(--bud-line);padding:8px 0 10px;color:var(--bud-muted);font-size:12px}
+#budgetCenter .bud-notes summary,#budgetCenter .bud-terms summary{cursor:pointer}
+#budgetCenter .bud-notes p{margin:5px 0;white-space:pre-wrap}
+#budgetCenter .bud-equipment-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:11px;align-items:stretch}
+#budgetCenter .bud-equipment{border:1px solid var(--bud-line);background:var(--bud-surface);border-radius:11px;overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:border-color .12s,box-shadow .12s}
+#budgetCenter .bud-equipment:hover{border-color:var(--bud-blue)}
+#budgetCenter .bud-equipment.selected{border:2px solid var(--bud-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--bud-accent) 14%,transparent)}
+#budgetCenter .bud-equipment-open{display:flex;flex-direction:column;flex:1;min-width:0;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--bud-ink)!important;text-align:left;white-space:normal!important;width:100%;box-shadow:none!important;align-items:stretch;gap:0}
+#budgetCenter .bud-equipment-open:hover{box-shadow:none}
+.bud-photo{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;background:#dae2ea;color:#263b50;display:grid;place-items:center}
+.bud-photo.sheet img{position:absolute!important;left:50%;top:0;height:200%!important;width:auto!important;max-width:none!important;max-height:none!important;transform:translateX(-50%);object-fit:contain;border:0!important;border-radius:0!important}
+.bud-photo.sheet.bottom img{top:-100%}
+.bud-photo.custom img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;border-radius:0}
+.bud-photo-label{position:absolute;bottom:7px;left:7px;background:rgba(7,19,34,.85);color:white!important;padding:4px 7px;border-radius:4px;font-size:9px!important;font-weight:600;line-height:1.2;z-index:1}
+.bud-photo.placeholder{background:var(--bud-subtle);border-bottom:1px solid var(--bud-line)}
+.bud-photo-placeholder{color:var(--bud-muted);font-size:11px;text-align:center;padding:12px}
+#budgetDialog .bud-photo{max-width:300px;border-radius:8px}
+#budgetCenter .bud-equip-body{display:flex;flex-direction:column;flex:1;align-items:flex-start;gap:5px;padding:12px;min-width:0}
+#budgetCenter .bud-equip-title{font-size:14px;line-height:1.28;font-weight:800;overflow-wrap:anywhere;display:block}
+#budgetCenter .bud-equip-location,#budgetCenter .bud-equip-meta{font-size:11px;line-height:1.4;display:block;font-weight:550}
+#budgetCenter .bud-equip-spec{font-size:11px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:14px;font-weight:400}
+#budgetCenter .bud-equip-cost{display:grid;gap:4px;align-content:start;width:100%;margin-top:auto;border-top:1px solid var(--bud-line);padding-top:9px}
+#budgetCenter .bud-equip-cost>small{font-size:10px;font-weight:650}
+#budgetCenter .bud-equip-cost>strong{color:var(--bud-blue);font-size:clamp(17px,1.6vw,23px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#budgetCenter .bud-equip-cost>span{font-size:10.5px;color:var(--bud-muted);line-height:1.4;font-weight:400}
+#budgetCenter .bud-equip-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;border-top:1px solid var(--bud-line);background:var(--bud-subtle)}
+#budgetCenter .bud-equip-foot>button{margin-left:auto;padding:5px 8px;font-size:11px;min-height:26px}
+#budgetCenter .bud-equip-foot>small{font-size:10px}
+#budgetCenter .bud-tag{display:inline-block!important;padding:4px 6px;border-radius:5px;font-size:10px;font-weight:750;white-space:normal;line-height:1.35;background:var(--bud-subtle);color:var(--bud-muted)}
+#budgetCenter .bud-tag.best{background:var(--bud-green-bg);color:var(--bud-green)}
+#budgetCenter .bud-tag.pending{background:var(--bud-amber-bg);color:var(--bud-amber)}
+#budgetCenter .bud-tag.info{background:var(--bud-info-bg);color:var(--bud-blue)}
+#budgetCenter .bud-price-text{color:var(--bud-blue);font-size:15px}
+#budgetCenter .bud-chart{padding:6px 0 14px}
+#budgetCenter .bud-chart-caption{margin:0;color:var(--bud-muted);font-size:11px;font-weight:650}
+#budgetCenter .bud-track .bud-lowest{background:var(--bud-blue)}
+#budgetCenter .bud-track .bud-best{background:var(--bud-green)}
+#budgetCenter .bud-table{min-width:860px}
+#budgetCenter .bud-table th{background:var(--bud-subtle);color:var(--bud-muted);white-space:normal}
+#budgetCenter .bud-table td{color:var(--bud-ink);font-size:12px}
+#budgetCenter .bud-table td strong{color:var(--bud-ink)}
+#budgetCenter .bud-table td strong.bud-price-text{color:var(--bud-blue)}
+#budgetCenter .bud-table td small{color:var(--bud-muted)}
+#budgetCenter .bud-terms summary{font-weight:600;font-size:11px;color:var(--bud-ink)}
+#budgetCenter #budCompare{scroll-margin-top:80px}
+#budgetCenter button:not(.primary):focus-visible,#budgetCenter .bud-equipment-open:focus-visible{outline:2px solid var(--bud-blue);outline-offset:-2px}
+@media(max-width:1000px){#budgetCenter .bud-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#budgetCenter .bud-equipment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ #budgetCenter .bud-hero{padding:13px;align-items:start}
+ #budgetCenter .bud-hero>.bud-row{width:100%;justify-content:space-between;gap:7px}
+ #budgetCenter .bud-hero>.bud-row>.bud-segmented{width:100%;justify-content:stretch}
+ #budgetCenter .bud-hero>.bud-row>.bud-segmented button{flex:1}
+ #budgetCenter .bud-metric{padding:10px;min-height:110px}
+ #budgetCenter .bud-metric>strong{font-size:clamp(17px,5vw,24px)}
+ #budgetCenter .bud-work{padding:10px}
+ #budgetCenter .bud-work-head .bud-row{width:100%;justify-content:space-between;gap:7px}
+ #budgetCenter .bud-work-head .bud-field{flex:1;min-width:0}
+ #budgetCenter .bud-equipment-grid{grid-template-columns:1fr}
+ #budgetCenter .bud-equipment-open{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:stretch}
+ #budgetCenter .bud-equipment-open .bud-photo{height:100%;min-height:144px;aspect-ratio:auto}
+ #budgetCenter .bud-equipment-open .bud-photo.sheet img{width:100%!important;height:auto!important;top:50%;left:50%;transform:translate(-50%,-25%);clip-path:inset(0 0 50% 0)}
+ #budgetCenter .bud-equipment-open .bud-photo.sheet.bottom img{top:50%;transform:translate(-50%,-75%);clip-path:inset(50% 0 0 0)}
+ #budgetCenter .bud-equipment-open .bud-photo-label{font-size:8px!important;left:4px;bottom:4px;padding:3px 4px}
+ #budgetCenter .bud-equip-body{padding:9px;gap:4px}
+ #budgetCenter .bud-equip-title{font-size:13px}
+ #budgetCenter .bud-equip-cost>strong{font-size:19px}
+ #budgetCenter .bud-table{min-width:0}
+}
